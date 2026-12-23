@@ -240,7 +240,9 @@ export const TimelinePage: React.FC<Props> = ({ activeCase, onOpenEvidence }) =>
                           {timeLabel}
                         </div>
                         <div className="flex flex-wrap gap-1">
-                          {tzUnknown && <Badge tone="review">Timezone unknown</Badge>}
+                          {!ev.is_missing_timestamp && tzUnknown && (
+                            <Badge tone="review">Timezone unknown</Badge>
+                          )}
                           {ev.timestamp_certainty === "conflicting" && (
                             <Badge tone="contradiction">Conflict</Badge>
                           )}

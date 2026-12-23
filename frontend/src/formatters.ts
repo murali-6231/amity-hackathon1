@@ -90,6 +90,11 @@ const EXACT_LABELS: Record<string, string> = {
   ENTITY_SPLIT: "Entity split",
   CONTRADICTION_INJECTION: "Contradiction test",
 
+  // Entity categories
+  VEHICLE_REG: "Vehicle",
+  DEVICE_ID: "Device",
+  ACCOUNT_ID: "Account ID",
+
   // Entity proposals
   CONFIRMED_SAME: "Confirmed same",
   REJECTED_DISTINCT: "Rejected (distinct)",
@@ -245,9 +250,11 @@ const MONTHS_LONG = [
   "December",
 ];
 
-const ISO_DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_DATE_ONLY_RE = /^(\d{4})[-:](\d{2})[-:](\d{2})$/;
 const ISO_DATETIME_RE =
-  /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
+  /^(\d{4})[-:](\d{2})[-:](\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
+const DMY_DATETIME_RE =
+  /^(\d{2})\/(\d{2})\/(\d{4}),?\s+(\d{2}):(\d{2})(?::(\d{2}))?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
 
 function normalizeTzToken(tz?: string | null): string | null {
   if (!tz) return null;
@@ -312,6 +319,21 @@ export function formatStructuredTimestamp(
     return tz ? `${datePart}, ${timePart} ${tz}` : `${datePart}, ${timePart}`;
   }
 
+  const dmyMatch = trimmed.match(DMY_DATETIME_RE);
+  if (dmyMatch) {
+    const [, d, m, y, hh, mm, ss, inlineTz] = dmyMatch;
+    const mIdx = Number(m) - 1;
+    const monthName = MONTHS_SHORT[mIdx] || m;
+    const datePart = `${d} ${monthName} ${y}`;
+    if (options?.dateOnly) {
+      return datePart;
+    }
+    const showSec = options?.includeSeconds ?? Boolean(ss);
+    const timePart = showSec && ss ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+    const tz = normalizeTzToken(inlineTz) || normalizeTzToken(explicitTimezone);
+    return tz ? `${datePart}, ${timePart} ${tz}` : `${datePart}, ${timePart}`;
+  }
+
   // Fallback for non-ISO backend strings: return verbatim with explicit timezone if not already present.
   const tz = normalizeTzToken(explicitTimezone);
   if (tz && !trimmed.includes(tz)) {
@@ -337,6 +359,13 @@ export function formatStructuredTimeOnly(
     const tz = normalizeTzToken(inlineTz) || normalizeTzToken(explicitTimezone);
     return tz ? `${timePart} ${tz}` : timePart;
   }
+  const dmyMatch = trimmed.match(DMY_DATETIME_RE);
+  if (dmyMatch) {
+    const [, , , , hh, mm, ss, inlineTz] = dmyMatch;
+    const timePart = ss ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+    const tz = normalizeTzToken(inlineTz) || normalizeTzToken(explicitTimezone);
+    return tz ? `${timePart} ${tz}` : timePart;
+  }
   return formatStructuredTimestamp(raw, explicitTimezone);
 }
 
@@ -352,9 +381,19 @@ export function extractStructuredDayGroup(raw: string | null | undefined): {
     return { key: "undated", label: "No timestamp recorded" };
   }
   const trimmed = raw.trim();
-  const m = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const m = trimmed.match(/^(\d{4})[-:](\d{2})[-:](\d{2})/);
   if (m) {
     const [, y, mo, d] = m;
+    const mIdx = Number(mo) - 1;
+    const monthLong = MONTHS_LONG[mIdx] || mo;
+    return {
+      key: `${y}-${mo}-${d}`,
+      label: `${Number(d)} ${monthLong} ${y}`,
+    };
+  }
+  const dmy = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (dmy) {
+    const [, d, mo, y] = dmy;
     const mIdx = Number(mo) - 1;
     const monthLong = MONTHS_LONG[mIdx] || mo;
     return {

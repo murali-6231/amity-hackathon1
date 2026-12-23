@@ -198,7 +198,7 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
           <button
             type="button"
             onClick={() => onNavigate("justification")}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-slate-200"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-[#F0ECE3]"
           >
             Evidence Justification
           </button>
@@ -214,26 +214,26 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <MetricCard label="Decisions" value={decisions.length} subtitle={activeCase.case_id} accent="cyan" icon={GitCompare} />
-        <MetricCard label="Reasoning Loops" value={activeDecision?.reasoning_loops ?? null} emptyLabel="—" subtitle="Current decision total" accent="blue" icon={RefreshCw} />
-        <MetricCard label="Genuine Corrections" value={genuineLoopsCount} subtitle="Non-noop iterations" accent="teal" icon={CheckCircle2} />
-        <MetricCard label="No-Op Prevented" value={noopCount} subtitle="Stopped cleanly" accent="amber" icon={ShieldCheck} />
-        <MetricCard label="Human Escalations" value={escalatedCount} subtitle="Requires investigator" accent="rose" icon={ShieldAlert} />
+        <MetricCard label="Decisions" value={decisions.length} subtitle={activeCase.case_id} accent="brass" icon={GitCompare} />
+        <MetricCard label="Reasoning Loops" value={activeDecision?.reasoning_loops ?? null} emptyLabel="—" subtitle="Current decision total" accent="neutral" icon={RefreshCw} />
+        <MetricCard label="Genuine Corrections" value={genuineLoopsCount} subtitle="Non-noop iterations" accent="success" icon={CheckCircle2} />
+        <MetricCard label="No-Op Prevented" value={noopCount} subtitle="Stopped cleanly" accent="warning" icon={ShieldCheck} />
+        <MetricCard label="Human Escalations" value={escalatedCount} subtitle="Requires investigator" accent="danger" icon={ShieldAlert} />
       </div>
 
       {loading ? (
         <LoadingCard message="Loading reasoning iterations..." />
       ) : !activeDecision ? (
-        <div className="bg-[#101929] border border-dashed border-[#2d415f] rounded-2xl p-10 text-center space-y-3">
-          <GitCompare className="w-7 h-7 text-cyan-400 mx-auto" />
-          <div className="text-sm font-semibold text-slate-100">No Reasoning Decisions Yet in {activeCase.case_id}</div>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+        <div className="bg-[#141210] border border-[#26221C] rounded-lg p-8 text-center space-y-3">
+          <GitCompare className="w-7 h-7 text-[#C8A972] mx-auto" />
+          <div className="text-sm font-semibold text-[#F0ECE3]">No Reasoning Decisions Yet in {activeCase.case_id}</div>
+          <p className="text-xs text-[#918878] max-w-md mx-auto">
             Run an evidence selection examination in Evidence Justification first to examine genuine self-correction iterations and conclusion diffs.
           </p>
           <button
             type="button"
             onClick={() => onNavigate("justification")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#C8A972] hover:bg-[#D6BA86] text-[#120F0B] text-xs font-semibold"
           >
             Go to Evidence Justification
             <ArrowRight className="w-3.5 h-3.5" />
@@ -242,9 +242,9 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
       ) : (
         <>
           {/* Decision Selector & Trigger Bar */}
-          <div className="bg-[#101929] border border-[#1f2f47] rounded-2xl p-4 flex flex-wrap items-end gap-3 text-xs">
+          <div className="bg-[#141210] border border-[#26221C] rounded-lg p-4 flex flex-wrap items-end gap-3 text-xs">
             <div className="flex-1 min-w-[260px]">
-              <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Active Decision</label>
+              <label className="block text-xs font-medium text-[#918878] mb-1">Active Decision</label>
               <select
                 value={selectedId}
                 onChange={(e) => void handleSelectDecision(e.target.value)}
@@ -259,7 +259,7 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
             </div>
 
             <div className="flex-1 min-w-[240px]">
-              <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">
+              <label className="block text-xs font-medium text-[#918878] mb-1">
                 Optional Validated Feedback Input
               </label>
               <select
@@ -280,7 +280,7 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
               type="button"
               disabled={running}
               onClick={() => void handleRunSelfCorrection()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#2E5A44] hover:bg-[#3A6E54] text-[#F0ECE3] font-semibold disabled:opacity-50"
             >
               {running ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
               {running ? "Re-examining..." : "Run Self-Correction"}
@@ -288,8 +288,8 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
           </div>
 
           {selectedFeedbackId && !linkedAcceptedFeedback.some((f) => f.feedback_id === selectedFeedbackId) && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-300" />
+            <div className="p-3 rounded-md bg-[#D99844]/10 border border-[#D99844]/35 text-xs text-[#E0B46C] flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[#E0B46C]" />
               <span>
                 The selected feedback is not ACCEPTED by the validation gateway. Running self-correction with unverified feedback will be blocked or rejected to preserve integrity.
               </span>
@@ -297,12 +297,12 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
           )}
 
           {/* 8-Stage Pipeline */}
-          <div className="bg-[#101929] border border-[#1f2f47] rounded-2xl p-5 space-y-3">
+          <div className="bg-[#141210] border border-[#26221C] rounded-lg p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              <h2 className="text-xs font-semibold text-[#F0ECE3]">
                 8-Stage Adaptive Reasoning Pipeline
               </h2>
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-[11px] text-[#918878]">
                 Status: {activeDecision.completion_status} · Policy: {activeDecision.policy_version}
               </span>
             </div>
@@ -312,15 +312,15 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                 return (
                   <div
                     key={st.key}
-                    className={`p-2.5 rounded-xl border text-center space-y-1 ${
+                    className={`p-2.5 rounded-md border text-center space-y-1 ${
                       done
-                        ? "bg-teal-500/10 border-teal-500/40 text-teal-200"
-                        : "bg-[#090f1a] border-[#1f2f47] text-slate-500"
+                        ? "bg-[#7FB897]/10 border-[#7FB897]/40 text-[#8FC4A5]"
+                        : "bg-[#090807] border-[#26221C] text-[#7A7164]"
                     }`}
                   >
-                    <div className="text-[10px] font-mono">0{idx + 1}</div>
+                    <div className="text-[11px] font-mono">0{idx + 1}</div>
                     <div className="text-[11px] font-semibold leading-tight">{st.label}</div>
-                    <div className="text-[9px] uppercase">{done ? "Done" : "Pending"}</div>
+                    <div className="text-[11px] uppercase">{done ? "Done" : "Pending"}</div>
                   </div>
                 );
               })}
@@ -329,77 +329,77 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
 
           {/* Immutable Before vs After Conclusion Diff */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-[#090f1a] border border-[#1f2f47] rounded-2xl p-5 space-y-3 text-xs">
+            <div className="bg-[#090807] border border-[#26221C] rounded-lg p-5 space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-semibold text-[#918878]">
                   Original Conclusion (Immutable Snapshot)
                 </h3>
                 {prevConf !== null && (
-                  <span className="font-mono text-[11px] text-slate-300">{(prevConf * 100).toFixed(0)}%</span>
+                  <span className="font-mono text-[11px] text-[#B8B0A0]">{(prevConf * 100).toFixed(0)}%</span>
                 )}
               </div>
-              <p className="text-slate-300 leading-relaxed">{prevSummary || "No summary snapshot recorded."}</p>
+              <p className="text-[#B8B0A0] leading-relaxed">{prevSummary || "No summary snapshot recorded."}</p>
               <div className="flex flex-wrap gap-1.5 items-center text-[11px]">
-                <span className="text-slate-500">Evidence:</span>
+                <span className="text-[#7A7164]">Evidence:</span>
                 {initialIds.length > 0 ? (
                   initialIds.map((eid) => (
                     <button
                       key={eid}
                       type="button"
                       onClick={() => onOpenEvidence(eid)}
-                      className={`font-mono text-[10px] px-2 py-0.5 rounded border ${
+                      className={`font-mono text-[11px] px-2 py-0.5 rounded border ${
                         removedIds.includes(eid)
-                          ? "bg-rose-500/15 border-rose-500/40 text-rose-200 line-through"
-                          : "bg-[#101929] border-[#2d415f] text-slate-200"
+                          ? "bg-[#C96862]/12 border-[#C96862]/40 text-[#E09B97] line-through"
+                          : "bg-[#141210] border-[#383229] text-[#F0ECE3]"
                       }`}
                     >
                       {eid}
                     </button>
                   ))
                 ) : (
-                  <span className="text-slate-500">None (Abstained)</span>
+                  <span className="text-[#7A7164]">None (Abstained)</span>
                 )}
               </div>
             </div>
 
-            <div className="bg-[#101929] border border-cyan-500/35 rounded-2xl p-5 space-y-3 text-xs">
+            <div className="bg-[#141210] border border-[#383229] rounded-lg p-5 space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                <h3 className="text-xs font-semibold text-[#D8BC88]">
                   Current / Revised Conclusion
                 </h3>
                 <div className="flex items-center gap-2">
                   {revConf !== null && (
-                    <span className="font-mono text-[11px] text-cyan-200">
+                    <span className="font-mono text-[11px] text-[#D8BC88]">
                       {(revConf * 100).toFixed(0)}%
                       {prevConf !== null && Math.abs(revConf - prevConf) >= 0.005 && (
-                        <span className={`ml-1 ${revConf >= prevConf ? "text-teal-300" : "text-amber-300"}`}>
+                        <span className={`ml-1 ${revConf >= prevConf ? "text-[#8FC4A5]" : "text-[#E0B46C]"}`}>
                           ({revConf >= prevConf ? "+" : ""}{((revConf - prevConf) * 100).toFixed(0)}pp)
                         </span>
                       )}
                     </span>
                   )}
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                  <span className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
                     hasRevised
-                      ? "bg-teal-500/15 border-teal-500/40 text-teal-200"
-                      : "bg-slate-700/40 border-slate-500/40 text-slate-300"
+                      ? "bg-[#7FB897]/10 border-[#7FB897]/40 text-[#8FC4A5]"
+                      : "bg-[#1B1814] border-[#383229] text-[#B8B0A0]"
                   }`}>
                     {hasRevised ? "REVISED" : "INITIAL"}
                   </span>
                 </div>
               </div>
-              <p className="text-slate-100 leading-relaxed">{revSummary}</p>
+              <p className="text-[#F0ECE3] leading-relaxed">{revSummary}</p>
               <div className="flex flex-wrap gap-1.5 items-center text-[11px]">
-                <span className="text-slate-400">Evidence:</span>
+                <span className="text-[#918878]">Evidence:</span>
                 {revisedIds.length > 0 ? (
                   revisedIds.map((eid) => (
                     <button
                       key={eid}
                       type="button"
                       onClick={() => onOpenEvidence(eid)}
-                      className={`font-mono text-[10px] px-2 py-0.5 rounded border ${
+                      className={`font-mono text-[11px] px-2 py-0.5 rounded border ${
                         addedIds.includes(eid)
-                          ? "bg-teal-500/20 border-teal-400/50 text-teal-100"
-                          : "bg-cyan-500/15 border-cyan-500/35 text-cyan-200"
+                          ? "bg-[#7FB897]/15 border-[#7FB897]/55 text-[#F0ECE3]"
+                          : "bg-[#C8A972]/15 border-[#C8A972]/35 text-[#D8BC88]"
                       }`}
                     >
                       {addedIds.includes(eid) ? "+ " : ""}
@@ -407,13 +407,13 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                     </button>
                   ))
                 ) : isAbstained ? (
-                  <span className="text-amber-300">Abstained ({activeDecision.abstention_reason || "Insufficient evidence"})</span>
+                  <span className="text-[#E0B46C]">Abstained ({activeDecision.abstention_reason || "Insufficient evidence"})</span>
                 ) : (
-                  <span className="text-slate-400">No evidence cards attached to this snapshot.</span>
+                  <span className="text-[#918878]">No evidence cards attached to this snapshot.</span>
                 )}
               </div>
               {(addedIds.length > 0 || removedIds.length > 0) && (
-                <div className="text-[11px] font-mono text-slate-300 pt-1">
+                <div className="text-[11px] font-mono text-[#B8B0A0] pt-1">
                   Added: {addedIds.join(", ") || "none"} · Removed: {removedIds.join(", ") || "none"}
                 </div>
               )}
@@ -422,7 +422,7 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
 
           {/* Iteration Table */}
           <div className="space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+            <h2 className="text-xs font-semibold text-[#F0ECE3]">
               Iteration &amp; Stopping Condition Audit ({iterations.length})
             </h2>
             <DataTable
@@ -437,13 +437,13 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                   header: "Iteration",
                   render: (i) => (
                     <div>
-                      <div className="font-mono font-semibold text-cyan-300">#{i.iteration_number}</div>
-                      <span className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-semibold border ${
+                      <div className="font-mono font-semibold text-[#D8BC88]">#{i.iteration_number}</div>
+                      <span className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[11px] font-semibold border ${
                         i.is_initial_pass
-                          ? "bg-blue-500/15 border-blue-500/35 text-blue-200"
+                          ? "bg-[#1B1814] border-[#383229] text-[#F0ECE3]"
                           : i.counts_as_correction_loop
-                            ? "bg-teal-500/15 border-teal-500/35 text-teal-200"
-                            : "bg-amber-500/15 border-amber-500/35 text-amber-200"
+                            ? "bg-[#7FB897]/10 border-[#7FB897]/35 text-[#8FC4A5]"
+                            : "bg-[#D99844]/12 border-[#D99844]/35 text-[#E0B46C]"
                       }`}>
                         {i.is_initial_pass
                           ? "INITIAL PASS"
@@ -459,8 +459,8 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                   header: "Trigger & Gap",
                   render: (i) => (
                     <div className="text-[11px] space-y-0.5 max-w-xs">
-                      <div className="text-slate-200">{i.trigger_reason}</div>
-                      {i.identified_gap && <div className="text-slate-400">Gap: {i.identified_gap}</div>}
+                      <div className="text-[#F0ECE3]">{i.trigger_reason}</div>
+                      {i.identified_gap && <div className="text-[#918878]">Gap: {i.identified_gap}</div>}
                     </div>
                   ),
                 },
@@ -469,8 +469,8 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                   header: "What Changed & Why",
                   render: (i) => (
                     <div className="text-[11px] space-y-0.5 max-w-sm">
-                      <div className="text-slate-100">{i.what_changed}</div>
-                      {i.why_better_supported && <div className="text-slate-400">{i.why_better_supported}</div>}
+                      <div className="text-[#F0ECE3]">{i.what_changed}</div>
+                      {i.why_better_supported && <div className="text-[#918878]">{i.why_better_supported}</div>}
                     </div>
                   ),
                 },
@@ -478,7 +478,7 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                   key: "after",
                   header: "Selected After",
                   render: (i) => (
-                    <div className="font-mono text-[10px] text-slate-300">
+                    <div className="font-mono text-[11px] text-[#B8B0A0]">
                       {i.selected_evidence_after.join(", ") || "abstained"}
                     </div>
                   ),
@@ -487,16 +487,16 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
                   key: "stop",
                   header: "Validation / Stop",
                   render: (i) => (
-                    <div className="space-y-1 text-[10px]">
-                      <span className={`px-2 py-0.5 rounded-full border font-semibold ${
+                    <div className="space-y-1 text-[11px]">
+                      <span className={`px-2 py-0.5 rounded border font-semibold ${
                         i.validation_passed
-                          ? "bg-teal-500/15 border-teal-500/35 text-teal-200"
-                          : "bg-amber-500/15 border-amber-500/35 text-amber-200"
+                          ? "bg-[#7FB897]/10 border-[#7FB897]/35 text-[#8FC4A5]"
+                          : "bg-[#D99844]/12 border-[#D99844]/35 text-[#E0B46C]"
                       }`}>
                         {i.stopped_reason}
                       </span>
                       {i.escalated_human_review && (
-                        <div className="text-rose-300 font-semibold flex items-center gap-1">
+                        <div className="text-[#E09B97] font-semibold flex items-center gap-1">
                           <ShieldAlert className="w-3 h-3" /> Escalated to Human
                         </div>
                       )}
@@ -510,21 +510,21 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
       )}
 
       {/* Substantive Contradictions & Cross-Evidence Conflicts in Active Case */}
-      <section className="bg-[#101929] border border-[#1f2f47] rounded-2xl p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2f47] pb-2.5">
+      <section className="bg-[#141210] border border-[#26221C] rounded-lg p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26221C] pb-2.5">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-              <GitFork className="w-4 h-4 text-amber-400" />
+            <h2 className="text-xs font-semibold text-[#F0ECE3] flex items-center gap-2">
+              <GitFork className="w-4 h-4 text-[#D99844]" />
               Case Contradictions Affecting Reasoning ({contradictions.length})
             </h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-[#918878] mt-0.5">
               Conflicting statements, timestamps, or evidence claims in {activeCase.case_id} that require investigator verification rather than automatic blame.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("contradictions")}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-cyan-200"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#D8BC88]"
           >
             Open Contradiction Explorer
             <ArrowRight className="w-3 h-3" />
@@ -532,9 +532,9 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
         </div>
 
         {contradictionsError ? (
-          <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200">{contradictionsError}</div>
+          <div className="p-3 rounded-md bg-[#C96862]/12 border border-[#C96862]/40 text-xs text-[#E09B97]">{contradictionsError}</div>
         ) : contradictions.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[#090f1a] border border-dashed border-[#2d415f] text-xs text-slate-400">
+          <div className="p-4 rounded-md bg-[#090807] border border-dashed border-[#383229] text-xs text-[#918878]">
             No substantive contradictions detected in {activeCase.case_id}. Cross-source conflicts will appear here when detected.
           </div>
         ) : (
@@ -542,30 +542,30 @@ export const AdaptiveReasoningPage: React.FC<Props> = ({ activeCase, onOpenEvide
             {contradictions.slice(0, 6).map((c) => {
               const allIds = Array.from(new Set([...(c.sideA?.evidenceIds || []), ...(c.sideB?.evidenceIds || [])]));
               return (
-                <div key={c.contradictionId} className="p-3.5 rounded-xl border border-amber-500/30 bg-[#0c1320] space-y-1.5 text-xs">
+                <div key={c.contradictionId} className="p-3.5 rounded-md border border-[#D99844]/30 bg-[#100F0D] space-y-1.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-semibold text-amber-300">{c.contradictionId}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#090f1a] border border-[#2d415f] text-slate-200 uppercase">
+                      <span className="font-mono font-semibold text-[#E0B46C]">{c.contradictionId}</span>
+                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#090807] border border-[#383229] text-[#F0ECE3] uppercase">
                         {c.category}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 border border-amber-500/35 text-amber-200">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#D99844]/12 border border-[#D99844]/35 text-[#E0B46C]">
                         {c.severity} · {c.status}
                       </span>
                     </div>
                   </div>
-                  <div className="font-semibold text-slate-100">{c.title}</div>
-                  <p className="text-slate-300 text-[11px]">{c.description}</p>
+                  <div className="font-semibold text-[#F0ECE3]">{c.title}</div>
+                  <p className="text-[#B8B0A0] text-[11px]">{c.description}</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] pt-0.5">
-                    <div className="p-2 rounded bg-[#090f1a] border border-[#1f2f47] text-slate-300">
-                      <b className="text-slate-200">{c.sideA.label}:</b> {c.sideA.detail}
+                    <div className="p-2 rounded bg-[#090807] border border-[#26221C] text-[#B8B0A0]">
+                      <b className="text-[#F0ECE3]">{c.sideA.label}:</b> {c.sideA.detail}
                     </div>
-                    <div className="p-2 rounded bg-[#090f1a] border border-[#1f2f47] text-slate-300">
-                      <b className="text-slate-200">{c.sideB.label}:</b> {c.sideB.detail}
+                    <div className="p-2 rounded bg-[#090807] border border-[#26221C] text-[#B8B0A0]">
+                      <b className="text-[#F0ECE3]">{c.sideB.label}:</b> {c.sideB.detail}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
-                    <span className="text-slate-400">Linked Evidence:</span>
+                    <span className="text-[#918878]">Linked Evidence:</span>
                     <EvidenceChipList ids={allIds} onOpenEvidence={onOpenEvidence} />
                   </div>
                 </div>

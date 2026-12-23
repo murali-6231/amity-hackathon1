@@ -334,7 +334,7 @@ export const ConnectionsPage: React.FC<Props> = ({ activeCase, onOpenEvidence })
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="w-44">
+            <div className="w-52">
               <Select
                 aria-label="Graph layout algorithm"
                 value={layoutMode}

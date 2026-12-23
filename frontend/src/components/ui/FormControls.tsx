@@ -47,7 +47,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     aria-invalid={invalid || undefined}
-    className={`${CONTROL_BASE} h-10 px-3 ${invalid ? "border-contradiction" : ""} ${className}`}
+    className={`${CONTROL_BASE} h-10 pl-3 pr-8 ${invalid ? "border-contradiction" : ""} ${className}`}
     {...rest}
   />
 ));
@@ -60,7 +60,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     aria-invalid={invalid || undefined}
-    className={`${CONTROL_BASE} h-10 px-3 ${invalid ? "border-contradiction" : ""} ${className}`}
+    className={`${CONTROL_BASE} h-10 pl-3 pr-8 ${invalid ? "border-contradiction" : ""} ${className}`}
     {...rest}
   >
     {children}

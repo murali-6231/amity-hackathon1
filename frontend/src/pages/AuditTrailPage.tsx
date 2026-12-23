@@ -116,16 +116,16 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
     <div className="space-y-5">
       <div className="cw-panel p-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Traceability &amp; Chain of Custody</div>
-          <h1 className="text-xl font-bold text-slate-100 mt-0.5">Audit Trail</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <div className="text-xs font-medium text-[#D8BC88]">Traceability &amp; Chain of Custody</div>
+          <h1 className="text-xl font-bold text-[#F0ECE3] mt-0.5">Audit Trail</h1>
+          <p className="text-xs text-[#918878] mt-1">
             Inspect append-only sanitized system audit logs, investigator review decisions, and immutable feedback lifecycle transition events.
           </p>
         </div>
         <button
           type="button"
           onClick={() => (tab === "audit" ? void loadAudit() : tab === "reviews" ? void loadReviews() : void loadFeedbackList())}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-200"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#F0ECE3]"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -133,9 +133,9 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <MetricCard label="Matching Total Audit Rows" value={meta?.total ?? 0} accent="cyan" icon={ScrollText} />
-        <MetricCard label="Distinct Actions" value={meta?.actions.length ?? 0} accent="blue" />
-        <MetricCard label="Distinct Actors" value={meta?.actors.length ?? 0} accent="teal" />
+        <MetricCard label="Matching Total Audit Rows" value={meta?.total ?? 0} accent="brass" icon={ScrollText} />
+        <MetricCard label="Distinct Actions" value={meta?.actions.length ?? 0} accent="neutral" />
+        <MetricCard label="Distinct Actors" value={meta?.actors.length ?? 0} accent="success" />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -152,8 +152,8 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border transition ${
                 tab === t.id
-                  ? "bg-cyan-500/15 border-cyan-500/35 text-cyan-200"
-                  : "bg-[#101929] border-[#1f2f47] text-slate-300 hover:bg-[#162236]"
+                  ? "bg-[#C8A972]/15 border-[#C8A972]/35 text-[#D8BC88]"
+                  : "bg-[#141210] border-[#26221C] text-[#B8B0A0] hover:bg-[#1B1814]"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -213,32 +213,32 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
               emptyTitle="No matching audit events"
               emptyMessage="Adjust filters or perform an investigation action to record append-only audit logs."
               columns={[
-                { key: "id", header: "#", render: (r) => <span className="font-mono text-[10px] text-slate-500">{r.log_id}</span> },
-                { key: "time", header: "Timestamp", render: (r) => <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</span> },
-                { key: "action", header: "Action", render: (r) => <span className="font-mono text-[11px] text-cyan-300 font-semibold">{r.action}</span> },
-                { key: "actor", header: "Actor", render: (r) => <span className="text-slate-200">{r.actor}</span> },
-                { key: "scope", header: "Case / Evidence", render: (r) => <span className="font-mono text-[11px] text-slate-300">{r.case_id || "—"}{r.evidence_id ? ` / ${r.evidence_id}` : ""}</span> },
-                { key: "details", header: "Details", render: (r) => <span className="font-mono text-[10px] text-slate-400 line-clamp-2 max-w-sm">{JSON.stringify(r.details)}</span> },
+                { key: "id", header: "#", render: (r) => <span className="font-mono text-[11px] text-[#7A7164]">{r.log_id}</span> },
+                { key: "time", header: "Timestamp", render: (r) => <span className="font-mono text-[11px] text-[#918878] whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</span> },
+                { key: "action", header: "Action", render: (r) => <span className="font-mono text-[11px] text-[#D8BC88] font-semibold">{r.action}</span> },
+                { key: "actor", header: "Actor", render: (r) => <span className="text-[#F0ECE3]">{r.actor}</span> },
+                { key: "scope", header: "Case / Evidence", render: (r) => <span className="font-mono text-[11px] text-[#B8B0A0]">{r.case_id || "—"}{r.evidence_id ? ` / ${r.evidence_id}` : ""}</span> },
+                { key: "details", header: "Details", render: (r) => <span className="font-mono text-[11px] text-[#918878] line-clamp-2 max-w-sm">{JSON.stringify(r.details)}</span> },
               ]}
             />
-            <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+            <div className="flex items-center justify-between text-xs text-[#918878] pt-1">
               <span className="font-mono">Offset {offset} · Showing {logs.length} row(s)</span>
               <div className="flex gap-2">
-                <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-3 py-1 rounded border border-[#2d415f] bg-[#162236] disabled:opacity-40">
+                <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-3 py-1 rounded border border-[#383229] bg-[#1B1814] disabled:opacity-40">
                   Prev
                 </button>
-                <button type="button" disabled={logs.length < limit} onClick={() => setOffset(offset + limit)} className="px-3 py-1 rounded border border-[#2d415f] bg-[#162236] disabled:opacity-40">
+                <button type="button" disabled={logs.length < limit} onClick={() => setOffset(offset + limit)} className="px-3 py-1 rounded border border-[#383229] bg-[#1B1814] disabled:opacity-40">
                   Next
                 </button>
               </div>
             </div>
             {selectedLog && (
-              <div className="p-3.5 rounded-xl bg-[#090f1a] border border-cyan-500/35 space-y-1.5 text-xs">
+              <div className="p-3.5 rounded-md bg-[#090807] border border-[#C8A972]/35 space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-cyan-300 font-semibold">Audit #{selectedLog.log_id} · {selectedLog.action}</span>
-                  <button type="button" onClick={() => setSelectedLog(null)} className="text-[11px] text-slate-400 underline">Close</button>
+                  <span className="font-mono text-[#D8BC88] font-semibold">Audit #{selectedLog.log_id} · {selectedLog.action}</span>
+                  <button type="button" onClick={() => setSelectedLog(null)} className="text-[11px] text-[#918878] underline">Close</button>
                 </div>
-                <pre className="font-mono text-[11px] text-slate-200 overflow-x-auto">{JSON.stringify(selectedLog, null, 2)}</pre>
+                <pre className="font-mono text-[11px] text-[#F0ECE3] overflow-x-auto">{JSON.stringify(selectedLog, null, 2)}</pre>
               </div>
             )}
           </>
@@ -254,12 +254,12 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
             emptyTitle="No investigator reviews recorded"
             emptyMessage={caseFilter === "all" && !activeCaseId ? "Select a case to inspect human review history." : "Approve, reject, or comment on findings/hypotheses/AI interpretations to record reviews here."}
             columns={[
-              { key: "id", header: "Review ID", render: (r) => <span className="font-mono text-[11px] text-cyan-300">{r.review_id}</span> },
+              { key: "id", header: "Review ID", render: (r) => <span className="font-mono text-[11px] text-[#D8BC88]">{r.review_id}</span> },
               { key: "target", header: "Target", render: (r) => <span className="font-mono text-[11px]">{r.target_type} / {r.target_id}</span> },
               { key: "decision", header: "Decision", render: (r) => <StatusPill status={r.decision} /> },
               { key: "reviewer", header: "Reviewer", render: (r) => <span>{r.reviewer}</span> },
-              { key: "notes", header: "Notes", render: (r) => <span className="text-slate-300">{r.notes || "—"}</span> },
-              { key: "time", header: "Timestamp", render: (r) => <span className="font-mono text-[10px] text-slate-400 whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</span> },
+              { key: "notes", header: "Notes", render: (r) => <span className="text-[#B8B0A0]">{r.notes || "—"}</span> },
+              { key: "time", header: "Timestamp", render: (r) => <span className="font-mono text-[11px] text-[#918878] whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</span> },
             ]}
           />
         )}
@@ -268,24 +268,24 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
               {feedbacks.length === 0 ? (
-                <div className="p-4 rounded-xl border border-dashed border-[#2d415f] text-xs text-slate-400 text-center">No feedback entries recorded yet.</div>
+                <div className="p-4 rounded-md border border-dashed border-[#383229] text-xs text-[#918878] text-center">No feedback entries recorded yet.</div>
               ) : (
                 feedbacks.map((fb) => (
                   <button
                     key={fb.feedback_id}
                     type="button"
                     onClick={() => setSelectedFeedbackId(fb.feedback_id)}
-                    className={`w-full text-left p-3 rounded-xl border text-xs space-y-1 transition ${
+                    className={`w-full text-left p-3 rounded-md border text-xs space-y-1 transition ${
                       selectedFeedbackId === fb.feedback_id
-                        ? "bg-cyan-500/15 border-cyan-500/40 text-slate-100"
-                        : "bg-[#0c1320] border-[#1f2f47] text-slate-300 hover:bg-[#162236]"
+                        ? "bg-[#C8A972]/15 border-[#C8A972]/45 text-[#F0ECE3]"
+                        : "bg-[#100F0D] border-[#26221C] text-[#B8B0A0] hover:bg-[#1B1814]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-cyan-300 font-semibold">{fb.feedback_id}</span>
+                      <span className="font-mono text-[#D8BC88] font-semibold">{fb.feedback_id}</span>
                       <StatusPill status={fb.validation_outcome} />
                     </div>
-                    <div className="text-[11px] line-clamp-2 text-slate-300">{fb.feedback_text}</div>
+                    <div className="text-[11px] line-clamp-2 text-[#B8B0A0]">{fb.feedback_text}</div>
                   </button>
                 ))
               )}
@@ -299,11 +299,11 @@ export const AuditTrailPage: React.FC<Props> = ({ activeCaseId, cases }) => {
                 emptyTitle="Select a feedback entry"
                 emptyMessage="Immutable lifecycle transitions (submitted → under_validation → outcome → incorporated) render here."
                 columns={[
-                  { key: "time", header: "Timestamp", render: (r) => <span className="font-mono text-[10px] text-slate-400 whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</span> },
-                  { key: "transition", header: "Transition", render: (r) => <span className="font-mono text-[11px]"><span className="text-slate-400">{r.from_status || "init"}</span> → <span className="text-cyan-300 font-semibold">{r.to_status}</span></span> },
-                  { key: "outcome", header: "Outcome", render: (r) => r.validation_outcome ? <StatusPill status={r.validation_outcome} /> : <span className="text-slate-500">—</span> },
-                  { key: "actor", header: "Actor", render: (r) => <span className="text-slate-300">{r.actor}</span> },
-                  { key: "reason", header: "Reason", render: (r) => <span className="text-slate-300">{r.reason}</span> },
+                  { key: "time", header: "Timestamp", render: (r) => <span className="font-mono text-[11px] text-[#918878] whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</span> },
+                  { key: "transition", header: "Transition", render: (r) => <span className="font-mono text-[11px]"><span className="text-[#918878]">{r.from_status || "init"}</span> → <span className="text-[#D8BC88] font-semibold">{r.to_status}</span></span> },
+                  { key: "outcome", header: "Outcome", render: (r) => r.validation_outcome ? <StatusPill status={r.validation_outcome} /> : <span className="text-[#7A7164]">—</span> },
+                  { key: "actor", header: "Actor", render: (r) => <span className="text-[#B8B0A0]">{r.actor}</span> },
+                  { key: "reason", header: "Reason", render: (r) => <span className="text-[#B8B0A0]">{r.reason}</span> },
                 ]}
               />
             </div>

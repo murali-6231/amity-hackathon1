@@ -173,26 +173,26 @@ export const LearningAdminPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 flex flex-wrap items-start justify-between gap-4">
+      <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-500/35">
+            <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#D99844]/12 text-[#E0B46C] border border-[#D99844]/35">
               OFFLINE PAIRWISE PREFERENCE LINEAR SCORER (NON-RL)
             </span>
-            <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/35">
+            <span className="font-mono text-xs px-2.5 py-0.5 rounded bg-[#C8A972]/15 text-[#D8BC88] border border-[#C8A972]/35">
               Active Policy: {activePolicy}
             </span>
           </div>
-          <h1 className="text-xl font-bold text-slate-100">Learning Administration, Policy Versions &amp; Safeguards</h1>
-          <p className="text-xs text-slate-400">
-            Manage validated evidence-selection learning memory, case-disjoint train/validation/held-out datasets, offline <b className="text-slate-200">Offline Pairwise Preference Linear Scorer</b> training, 10-metric benchmark comparisons, human-gated promotion, rollback, and quarantined feedback review. Qwen 2.5 1.5B weights remain unmodified. Genuine reinforcement learning is <b className="text-slate-200">not</b> yet implemented and remains gated on sufficient verified data and independent evaluation.
+          <h1 className="text-xl font-bold text-[#F0ECE3]">Learning Administration, Policy Versions &amp; Safeguards</h1>
+          <p className="text-xs text-[#918878]">
+            Manage validated evidence-selection learning memory, case-disjoint train/validation/held-out datasets, offline <b className="text-[#F0ECE3]">Offline Pairwise Preference Linear Scorer</b> training, 10-metric benchmark comparisons, human-gated promotion, rollback, and quarantined feedback review. Qwen 2.5 1.5B weights remain unmodified. Genuine reinforcement learning is <b className="text-[#F0ECE3]">not</b> yet implemented and remains gated on sufficient verified data and independent evaluation.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => void loadAll()}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-slate-200"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-[#F0ECE3]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           Refresh
@@ -202,30 +202,30 @@ export const LearningAdminPage: React.FC = () => {
       <WorkspaceBanners error={error} success={success} onDismissError={() => setError(null)} onDismissSuccess={() => setSuccess(null)} />
 
       {leakageFlagged && (
-        <div className="p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 shrink-0 text-rose-300" />
+        <div className="p-3.5 rounded-md bg-[#C96862]/12 border border-[#C96862]/40 text-xs text-[#E09B97] flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 shrink-0 text-[#E09B97]" />
           <span>Split leakage warning: overlapping case IDs were detected across train/validation/held-out splits. Resolve before training or benchmarking.</span>
         </div>
       )}
 
       {/* Top KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <MetricCard label="Active Policy" value={activePolicy} badge="NON-RL" accent="cyan" icon={Cpu} />
-        <MetricCard label="Train Split" value={trainCount} subtitle="Case-disjoint" accent="blue" icon={Database} />
-        <MetricCard label="Validation Split" value={valCount} subtitle="Case-disjoint" accent="violet" />
-        <MetricCard label="Held-Out Test" value={testCount} subtitle="Independent eval" accent="teal" />
-        <MetricCard label="Completed Tasks" value={metrics?.completed_tasks_total ?? 0} subtitle="Telemetry base" accent="amber" />
+        <MetricCard label="Active Policy" value={activePolicy} badge="NON-RL" accent="brass" icon={Cpu} />
+        <MetricCard label="Train Split" value={trainCount} subtitle="Case-disjoint" accent="neutral" icon={Database} />
+        <MetricCard label="Validation Split" value={valCount} subtitle="Case-disjoint" accent="neutral" />
+        <MetricCard label="Held-Out Test" value={testCount} subtitle="Independent eval" accent="success" />
+        <MetricCard label="Completed Tasks" value={metrics?.completed_tasks_total ?? 0} subtitle="Telemetry base" accent="warning" />
       </div>
 
       {/* Controls Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
+        <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-teal-400" />
+            <h2 className="text-sm font-semibold text-[#F0ECE3] flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#8FC4A5]" />
               Case Isolation &amp; Transfer
             </h2>
-            <label className="inline-flex items-center gap-2 text-[11px] font-medium text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-[11px] font-medium text-[#B8B0A0] cursor-pointer">
               <input
                 type="checkbox"
                 checked={crossCaseEnabled}
@@ -234,39 +234,39 @@ export const LearningAdminPage: React.FC = () => {
               Cross-Case Abstracted Patterns
             </label>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#918878]">
             Confidential case facts, identities, phones, IPs, and exact IDs from one investigation are never used as facts in another. Only scrubbed structural patterns are marked transferable when enabled.
           </p>
         </div>
 
-        <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
+        <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-cyan-400" />
+            <h2 className="text-sm font-semibold text-[#F0ECE3] flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-[#C8A972]" />
               Offline Linear Scorer
             </h2>
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleTrainCandidate()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#C8A972] hover:bg-[#D6BA86] text-[#120F0B] disabled:opacity-50"
             >
               <Sliders className="w-3.5 h-3.5" />
               Train Candidate Scorer
             </button>
           </div>
-          <p className="text-xs text-slate-400">
-            Fits a regularized <b className="text-slate-200">LogisticRegression</b> linear pairwise preference scorer solely on verified, case-disjoint <b className="text-slate-200">train</b> records. This is <b className="text-slate-200">not</b> genuine RL. Automatic promotion is disabled.
+          <p className="text-xs text-[#918878]">
+            Fits a regularized <b className="text-[#F0ECE3]">LogisticRegression</b> linear pairwise preference scorer solely on verified, case-disjoint <b className="text-[#F0ECE3]">train</b> records. This is <b className="text-[#F0ECE3]">not</b> genuine RL. Automatic promotion is disabled.
           </p>
         </div>
 
-        <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">Split Distribution</h2>
+        <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-2">
+          <h2 className="text-xs font-semibold text-[#B8B0A0]">Split Distribution</h2>
           <ForensicBarChart
             data={[
-              { label: "Train", value: trainCount, color: "#3b82f6" },
-              { label: "Validation", value: valCount, color: "#a78bfa" },
-              { label: "Held-Out", value: testCount, color: "#14b8a6" },
+              { label: "Train", value: trainCount, color: "#918878" },
+              { label: "Validation", value: valCount, color: "#918878" },
+              { label: "Held-Out", value: testCount, color: "#7FB897" },
             ]}
             emptyMessage="No verified records yet."
           />
@@ -274,8 +274,8 @@ export const LearningAdminPage: React.FC = () => {
       </div>
 
       {/* Policy Versions Registry & Rollback */}
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-slate-100">Learning Policy Versions &amp; Rollback</h2>
+      <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-[#F0ECE3]">Learning Policy Versions &amp; Rollback</h2>
         <DataTable
           dense
           rows={policies}
@@ -286,15 +286,15 @@ export const LearningAdminPage: React.FC = () => {
             {
               key: "ver",
               header: "Policy Version",
-              render: (p) => <span className="font-mono font-semibold text-cyan-300">{p.policy_version}</span>,
+              render: (p) => <span className="font-mono font-semibold text-[#D8BC88]">{p.policy_version}</span>,
             },
             {
               key: "alg",
               header: "Algorithm",
               render: (p) => (
                 <div>
-                  <div className="font-medium text-slate-100">{p.algorithm_label || p.algorithm_name}</div>
-                  <div className="font-mono text-[10px] text-slate-400">{p.algorithm_name}</div>
+                  <div className="font-medium text-[#F0ECE3]">{p.algorithm_label || p.algorithm_name}</div>
+                  <div className="font-mono text-[11px] text-[#918878]">{p.algorithm_name}</div>
                 </div>
               ),
             },
@@ -313,12 +313,12 @@ export const LearningAdminPage: React.FC = () => {
               header: "Status",
               render: (p) => (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
                     p.is_active
-                      ? "bg-teal-500/15 text-teal-200 border-teal-500/40"
+                      ? "bg-[#7FB897]/10 text-[#8FC4A5] border-[#7FB897]/40"
                       : p.status === "rejected_regression"
-                        ? "bg-rose-500/15 text-rose-200 border-rose-500/40"
-                        : "bg-slate-700/40 text-slate-200 border-slate-500/40"
+                        ? "bg-[#C96862]/12 text-[#E09B97] border-[#C96862]/40"
+                        : "bg-[#1B1814] text-[#F0ECE3] border-[#383229]"
                   }`}
                 >
                   {p.is_active ? "ACTIVE" : p.status.toUpperCase()}
@@ -328,7 +328,7 @@ export const LearningAdminPage: React.FC = () => {
             {
               key: "notes",
               header: "Notes",
-              render: (p) => <span className="text-slate-400 text-[11px] max-w-xs block truncate">{p.notes}</span>,
+              render: (p) => <span className="text-[#918878] text-[11px] max-w-xs block truncate">{p.notes}</span>,
             },
             {
               key: "controls",
@@ -341,7 +341,7 @@ export const LearningAdminPage: React.FC = () => {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleBenchmarkPolicy(p.policy_version)}
-                      className="px-2.5 py-1 rounded-lg border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-[11px] font-medium text-slate-200"
+                      className="px-2.5 py-1 rounded-lg border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-[11px] font-medium text-[#F0ECE3]"
                     >
                       Benchmark
                     </button>
@@ -363,7 +363,7 @@ export const LearningAdminPage: React.FC = () => {
                             : "Requires held-out benchmark with independent ground truth and zero regression"
                         }
                         onClick={() => void handlePromotePolicy(p.policy_version)}
-                        className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-semibold disabled:opacity-40"
+                        className="px-2.5 py-1 rounded-lg bg-[#2E5A44] hover:bg-[#3A6E54] text-[#F0ECE3] text-[11px] font-semibold disabled:opacity-40"
                       >
                         Promote
                       </button>
@@ -374,7 +374,7 @@ export const LearningAdminPage: React.FC = () => {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRollback(p.policy_version)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1B1814] hover:bg-[#231F1A] border border-[#C8A972]/45 text-[#D8BC88] text-[11px] font-semibold"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Rollback
@@ -389,45 +389,45 @@ export const LearningAdminPage: React.FC = () => {
 
       {/* 10-Metric Benchmark Comparisons */}
       {comparisons.length > 0 && (
-        <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-100">Version-by-Version Held-Out Benchmark Comparisons (10 Metrics)</h2>
+        <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#F0ECE3]">Version-by-Version Held-Out Benchmark Comparisons (10 Metrics)</h2>
           <div className="space-y-3">
             {comparisons.slice(0, 4).map((comp) => (
-              <div key={comp.comparison_id} className="p-4 rounded-xl border border-[#1f2f47] bg-[#0c1320] space-y-2 text-xs">
+              <div key={comp.comparison_id} className="p-4 rounded-md border border-[#26221C] bg-[#100F0D] space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-semibold text-slate-100">
+                  <div className="font-semibold text-[#F0ECE3]">
                     <span className="font-mono">{comp.baseline_policy_version}</span> vs{" "}
-                    <span className="font-mono text-cyan-300">{comp.candidate_policy_version}</span>
+                    <span className="font-mono text-[#D8BC88]">{comp.candidate_policy_version}</span>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold border ${
                       comp.regression_detected
-                        ? "bg-rose-500/15 text-rose-200 border-rose-500/40"
+                        ? "bg-[#C96862]/12 text-[#E09B97] border-[#C96862]/40"
                         : comp.promotion_decision === "insufficient_ground_truth"
-                          ? "bg-amber-500/15 text-amber-200 border-amber-500/40"
-                          : "bg-teal-500/15 text-teal-200 border-teal-500/40"
+                          ? "bg-[#D99844]/12 text-[#E0B46C] border-[#D99844]/40"
+                          : "bg-[#7FB897]/10 text-[#8FC4A5] border-[#7FB897]/40"
                     }`}
                   >
                     {comp.regression_detected ? <ShieldAlert className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
                     {comp.promotion_decision}
                   </span>
                 </div>
-                <p className="text-slate-400">{comp.summary}</p>
+                <p className="text-[#918878]">{comp.summary}</p>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-[11px]">
                   {Object.entries(comp.deltas).map(([k, delta]) => {
                     const rawCand = comp.candidate_metrics[k];
                     const candNum = typeof rawCand === "number" ? rawCand : null;
                     return (
-                      <div key={k} className="p-2 rounded-lg bg-[#090f1a] border border-[#1f2f47]">
-                        <div className="text-slate-400 truncate">{k.replace(/_/g, " ")}</div>
-                        <div className="font-mono font-semibold text-slate-100">
+                      <div key={k} className="p-2 rounded-lg bg-[#090807] border border-[#26221C]">
+                        <div className="text-[#918878] truncate">{k.replace(/_/g, " ")}</div>
+                        <div className="font-mono font-semibold text-[#F0ECE3]">
                           {candNum !== null ? candNum.toFixed(3) : "Unmeasured"}{" "}
                           {delta !== null ? (
-                            <span className={delta > 0 ? "text-teal-300" : delta < 0 ? "text-amber-300" : "text-slate-400"}>
+                            <span className={delta > 0 ? "text-[#8FC4A5]" : delta < 0 ? "text-[#E0B46C]" : "text-[#918878]"}>
                               ({delta >= 0 ? "+" : ""}{delta.toFixed(3)})
                             </span>
                           ) : (
-                            <span className="text-slate-500">(—)</span>
+                            <span className="text-[#7A7164]">(—)</span>
                           )}
                         </div>
                       </div>
@@ -441,34 +441,34 @@ export const LearningAdminPage: React.FC = () => {
       )}
 
       {/* Authorised Feedback & Quarantine Review Queue */}
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-slate-100">
+      <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-[#F0ECE3]">
           Authorised Feedback &amp; Quarantine Review Queue ({feedbackQueue.length})
         </h2>
         {feedbackQueue.length === 0 ? (
-          <p className="text-xs text-slate-500">No feedback entries submitted yet.</p>
+          <p className="text-xs text-[#7A7164]">No feedback entries submitted yet.</p>
         ) : (
           <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
             {feedbackQueue.map((fb) => (
-              <div key={fb.feedback_id} className="p-3 rounded-xl border border-[#1f2f47] bg-[#0c1320] flex flex-wrap items-start justify-between gap-3 text-xs">
+              <div key={fb.feedback_id} className="p-3 rounded-md border border-[#26221C] bg-[#100F0D] flex flex-wrap items-start justify-between gap-3 text-xs">
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-semibold text-cyan-300">{fb.feedback_id}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#090f1a] border border-[#2d415f] text-[10px] text-slate-200">
+                    <span className="font-mono font-semibold text-[#D8BC88]">{fb.feedback_id}</span>
+                    <span className="px-2 py-0.5 rounded bg-[#090807] border border-[#383229] text-[11px] text-[#F0ECE3]">
                       {fb.validation_outcome}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-700/40 text-slate-200 text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-[#1B1814] text-[#F0ECE3] text-[11px]">
                       {fb.context_decision}
                     </span>
-                    {fb.associated_case_id && <span className="font-mono text-cyan-300 text-[11px]">{fb.associated_case_id}</span>}
+                    {fb.associated_case_id && <span className="font-mono text-[#D8BC88] text-[11px]">{fb.associated_case_id}</span>}
                   </div>
-                  <p className="text-slate-200">{fb.feedback_text}</p>
+                  <p className="text-[#F0ECE3]">{fb.feedback_text}</p>
                   {(fb.validation_outcome === "REJECTED" || fb.validation_outcome === "QUARANTINED_FOR_REVIEW") && (
                     <input
                       value={overrideReasons[fb.feedback_id] || ""}
                       onChange={(e) => setOverrideReasons((prev) => ({ ...prev, [fb.feedback_id]: e.target.value }))}
                       placeholder="Explicit override justification (min 10 chars required to accept/incorporate)"
-                      className="w-full mt-1 px-2.5 py-1.5 text-[11px] cw-input-dark border-amber-500/40"
+                      className="w-full mt-1 px-2.5 py-1.5 text-[11px] cw-input-dark border-[#D99844]/40"
                     />
                   )}
                 </div>
@@ -477,7 +477,7 @@ export const LearningAdminPage: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleReviewFeedback(fb, "incorporate")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2E5A44] hover:bg-[#3A6E54] text-[#F0ECE3] text-[11px] font-semibold"
                   >
                     <CheckCircle2 className="w-3 h-3" />
                     Verify &amp; Incorporate
@@ -486,7 +486,7 @@ export const LearningAdminPage: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleReviewFeedback(fb, "quarantine")}
-                    className="px-2.5 py-1 rounded-lg border border-violet-500/40 bg-violet-500/15 text-violet-200 text-[11px]"
+                    className="px-2.5 py-1 rounded-lg border border-dashed border-[#D99844]/45 bg-[#D99844]/10 text-[#E0B46C] text-[11px]"
                   >
                     Quarantine
                   </button>
@@ -494,7 +494,7 @@ export const LearningAdminPage: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleReviewFeedback(fb, "reject")}
-                    className="px-2.5 py-1 rounded-lg border border-rose-500/40 bg-rose-500/15 text-rose-200 text-[11px]"
+                    className="px-2.5 py-1 rounded-lg border border-[#C96862]/40 bg-[#C96862]/12 text-[#E09B97] text-[11px]"
                   >
                     Reject
                   </button>
@@ -506,9 +506,9 @@ export const LearningAdminPage: React.FC = () => {
       </div>
 
       {/* Validated Learning Memory Records */}
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-          <Database className="w-4 h-4 text-cyan-400" />
+      <div className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-[#F0ECE3] flex items-center gap-2">
+          <Database className="w-4 h-4 text-[#C8A972]" />
           Validated Learning Memory ({memoryRecords.length})
         </h2>
         <DataTable
@@ -518,13 +518,13 @@ export const LearningAdminPage: React.FC = () => {
           emptyTitle="No verified learning records yet"
           emptyMessage="Only context-confirmed, gateway-accepted feedback enters verified learning memory."
           columns={[
-            { key: "id", header: "ID", render: (m) => <span className="font-mono font-semibold text-cyan-300">{m.learning_id}</span> },
+            { key: "id", header: "ID", render: (m) => <span className="font-mono font-semibold text-[#D8BC88]">{m.learning_id}</span> },
             { key: "case", header: "Source Case", render: (m) => <span className="font-mono">{m.source_case_id}</span> },
             {
               key: "split",
               header: "Split",
               render: (m) => (
-                <span className="px-2 py-0.5 rounded bg-[#090f1a] border border-[#2d415f] text-[10px] font-semibold uppercase text-slate-200">
+                <span className="px-2 py-0.5 rounded bg-[#090807] border border-[#383229] text-[11px] font-medium text-[#F0ECE3]">
                   {m.dataset_split}
                 </span>
               ),
@@ -533,7 +533,7 @@ export const LearningAdminPage: React.FC = () => {
               key: "sel",
               header: "Original → Corrected",
               render: (m) => (
-                <span className="font-mono text-[11px] text-slate-200">
+                <span className="font-mono text-[11px] text-[#F0ECE3]">
                   {m.original_selection.join(", ") || "[]"} → {m.corrected_selection.join(", ") || "[]"}
                 </span>
               ),
@@ -542,7 +542,7 @@ export const LearningAdminPage: React.FC = () => {
               key: "pat",
               header: "Abstracted Pattern",
               render: (m) => (
-                <span className="text-slate-400 max-w-xs block truncate text-[11px]">
+                <span className="text-[#918878] max-w-xs block truncate text-[11px]">
                   {String(m.abstracted_pattern.scrubbed_rationale || "")}
                 </span>
               ),
@@ -550,7 +550,7 @@ export const LearningAdminPage: React.FC = () => {
             {
               key: "hash",
               header: "Provenance",
-              render: (m) => <span className="font-mono text-[10px] text-slate-500">{m.provenance_hash.slice(0, 12)}…</span>,
+              render: (m) => <span className="font-mono text-[11px] text-[#7A7164]">{m.provenance_hash.slice(0, 12)}…</span>,
             },
           ]}
         />

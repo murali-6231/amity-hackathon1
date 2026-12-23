@@ -33,11 +33,11 @@ interface Props {
 }
 
 const STANCE_STYLES: Record<string, string> = {
-  sufficient_support: "bg-teal-500/15 text-teal-200 border-teal-500/40",
-  partial_support: "bg-blue-500/15 text-blue-200 border-blue-500/40",
-  conflicting_evidence: "bg-amber-500/15 text-amber-200 border-amber-500/40",
-  insufficient_evidence: "bg-rose-500/15 text-rose-200 border-rose-500/40",
-  further_investigation_required: "bg-slate-700/40 text-slate-200 border-slate-500/40",
+  sufficient_support: "bg-[#7FB897]/10 text-[#8FC4A5] border-[#7FB897]/40",
+  partial_support: "bg-[#1B1814] text-[#F0ECE3] border-[#383229]",
+  conflicting_evidence: "bg-[#D99844]/12 text-[#E0B46C] border-[#D99844]/40",
+  insufficient_evidence: "bg-[#C96862]/12 text-[#E09B97] border-[#C96862]/40",
+  further_investigation_required: "bg-[#1B1814] text-[#F0ECE3] border-[#383229]",
 };
 
 const DEFAULT_INQUIRIES = [
@@ -121,12 +121,12 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
   const rejectedItems = activeDecision?.rejected_alternatives || [];
   const conf = activeDecision?.confidence_assessment;
   const totalRejected = activeDecision?.total_rejected_count ?? rejectedItems.length;
-  const stanceCls = conf ? STANCE_STYLES[conf.stance] || "bg-slate-700/40 text-slate-200 border-slate-500/40" : "";
+  const stanceCls = conf ? STANCE_STYLES[conf.stance] || "bg-[#1B1814] text-[#F0ECE3] border-[#383229]" : "";
   const citationGuard = activeDecision?.ai_citation_validation;
   const factorBars = Object.entries(conf?.factors || {}).map(([k, v]) => ({
     label: k.replace(/_/g, " "),
     value: Math.round(v * 100),
-    color: v >= 0.7 ? "#14b8a6" : v >= 0.45 ? "#22d3ee" : v >= 0.25 ? "#f59e0b" : "#fb7185",
+    color: v >= 0.7 ? "#7FB897" : v >= 0.45 ? "#C8A972" : v >= 0.25 ? "#D99844" : "#C96862",
   }));
 
   return (
@@ -142,15 +142,15 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onNavigate("feedback")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-slate-200"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-[#F0ECE3]"
             >
-              <MessageSquareText className="w-3.5 h-3.5 text-cyan-400" />
+              <MessageSquareText className="w-3.5 h-3.5 text-[#C8A972]" />
               Submit Feedback
             </button>
             <button
               type="button"
               onClick={() => onNavigate("adaptive-reasoning")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#C8A972] hover:bg-[#D6BA86] text-[#120F0B]"
             >
               <GitCompare className="w-3.5 h-3.5" />
               Adaptive Reasoning
@@ -167,7 +167,7 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
       />
 
       {/* Inquiry & Decision Control Bar */}
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-4 space-y-3">
+      <div className="bg-[#141210] rounded-lg border border-[#26221C] p-4 space-y-3">
         <div className="flex flex-wrap gap-2">
           <input
             value={queryInput}
@@ -179,7 +179,7 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
             type="button"
             disabled={runningSelect || !queryInput.trim()}
             onClick={() => void handleRunSelection()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold bg-[#C8A972] hover:bg-[#D6BA86] text-[#120F0B] disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             {runningSelect ? "Examining Evidence..." : "Run Evidence Selection Examination"}
@@ -193,7 +193,7 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
                 key={preset}
                 type="button"
                 onClick={() => setQueryInput(preset)}
-                className="px-2.5 py-1 rounded-full bg-[#090f1a] border border-[#2d415f] hover:border-cyan-500/50 text-slate-300 hover:text-cyan-200 transition"
+                className="px-2.5 py-1 rounded bg-[#090807] border border-[#383229] hover:border-[#C8A972]/60 text-[#B8B0A0] hover:text-[#D8BC88] transition"
               >
                 {preset}
               </button>
@@ -202,7 +202,7 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
 
           {decisions.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-slate-400">Decision History:</span>
+              <span className="text-[#918878]">Decision History:</span>
               <select
                 value={activeDecision?.decision_id || ""}
                 onChange={(e) => void handleSelectExistingDecision(e.target.value)}
@@ -222,39 +222,39 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
       {loading ? (
         <LoadingCard message="Loading evidence justification decisions..." />
       ) : !activeDecision ? (
-        <div className="bg-[#101929] rounded-2xl border border-dashed border-[#2d415f] p-10 text-center space-y-2">
-          <Sparkles className="w-6 h-6 text-cyan-400 mx-auto" />
-          <div className="text-sm font-semibold text-slate-100">No Evidence Selection Examination Yet</div>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+        <div className="bg-[#141210] rounded-lg border border-[#26221C] p-8 text-center space-y-2">
+          <Sparkles className="w-6 h-6 text-[#C8A972] mx-auto" />
+          <div className="text-sm font-semibold text-[#F0ECE3]">No Evidence Selection Examination Yet</div>
+          <p className="text-xs text-[#918878] max-w-md mx-auto">
             Click <b>Run Evidence Selection Examination</b> above to generate per-item justifications, alternative rejection reasons, and calibrated confidence.
           </p>
         </div>
       ) : (
         <>
           {/* Summary + Confidence + Citation Guard */}
-          <section className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1f2f47] pb-3">
+          <section className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#26221C] pb-3">
               <div>
-                <h2 className="text-sm font-bold tracking-wide text-slate-100 uppercase">Which Evidence Is Selected?</h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <h2 className="text-sm font-semibold text-[#F0ECE3]">Which Evidence Is Selected?</h2>
+                <p className="text-xs text-[#918878] mt-0.5">
                   Selected items, calibrated strength assessment, source provenance, and strict epistemic separation.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {conf && (
-                  <span className={`px-2.5 py-1 rounded-full border font-semibold ${stanceCls}`}>
+                  <span className={`px-2.5 py-1 rounded border font-semibold ${stanceCls}`}>
                     {conf.stance_label} ({(conf.confidence_score * 100).toFixed(0)}%)
                   </span>
                 )}
-                <span className="px-2.5 py-1 rounded-full bg-[#090f1a] border border-[#2d415f] font-mono text-[11px] text-slate-300">
+                <span className="px-2.5 py-1 rounded bg-[#090807] border border-[#383229] font-mono text-[11px] text-[#B8B0A0]">
                   Policy: {activeDecision.policy_version} · Loops: {activeDecision.reasoning_loops}
                 </span>
                 {citationGuard && (
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-semibold ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-[11px] font-semibold ${
                       citationGuard.cited_ids_valid && !citationGuard.sanitized
-                        ? "bg-teal-500/15 border-teal-500/40 text-teal-200"
-                        : "bg-amber-500/15 border-amber-500/40 text-amber-200"
+                        ? "bg-[#7FB897]/10 border-[#7FB897]/40 text-[#8FC4A5]"
+                        : "bg-[#D99844]/12 border-[#D99844]/40 text-[#E0B46C]"
                     }`}
                   >
                     {citationGuard.cited_ids_valid ? <ShieldCheck className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
@@ -265,27 +265,27 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 p-4 rounded-xl bg-[#090f1a] border border-[#1f2f47] text-xs space-y-2">
-                <div className="font-medium text-slate-100 leading-relaxed">{activeDecision.summary_explanation}</div>
+              <div className="lg:col-span-2 p-4 rounded-md bg-[#090807] border border-[#26221C] text-xs space-y-2">
+                <div className="font-medium text-[#F0ECE3] leading-relaxed">{activeDecision.summary_explanation}</div>
                 {conf && (
-                  <div className="text-[11px] text-slate-400 space-y-1">
+                  <div className="text-[11px] text-[#918878] space-y-1">
                     <div>{conf.content_truthfulness_note}</div>
                     {conf.uncertainty_reasons?.length > 0 && (
-                      <div className="text-amber-300">
+                      <div className="text-[#E0B46C]">
                         <b>Uncertainty:</b> {conf.uncertainty_reasons.join(" ")}
                       </div>
                     )}
                   </div>
                 )}
                 {activeDecision.has_been_revised && (
-                  <div className="inline-flex items-center gap-1.5 text-[11px] text-teal-300 bg-teal-500/10 border border-teal-500/30 rounded-lg px-2.5 py-1">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] text-[#8FC4A5] bg-[#7FB897]/10 border border-[#7FB897]/30 rounded-lg px-2.5 py-1">
                     Revised via Adaptive Reasoning — original snapshot preserved immutably.
                   </div>
                 )}
               </div>
 
-              <div className="p-4 rounded-xl bg-[#090f1a] border border-[#1f2f47] space-y-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+              <div className="p-4 rounded-md bg-[#090807] border border-[#26221C] space-y-2">
+                <div className="text-xs font-medium text-[#B8B0A0]">
                   Calibrated Confidence Factors (%)
                 </div>
                 <ForensicBarChart
@@ -296,8 +296,8 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
             </div>
 
             {selectedItems.length === 0 ? (
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 shrink-0 text-amber-300" />
+              <div className="p-4 rounded-md bg-[#D99844]/10 border border-[#D99844]/35 text-xs text-[#E0B46C] flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-[#E0B46C]" />
                 <span>
                   Engine abstained from selecting evidence ({activeDecision.abstention_reason || "Insufficient evidence in this case"}).
                 </span>
@@ -305,37 +305,37 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {selectedItems.map((item) => (
-                  <div key={item.evidence_id} className="p-4 rounded-xl border border-cyan-500/30 bg-[#0c1320] space-y-2 text-xs">
+                  <div key={item.evidence_id} className="p-4 rounded-md border border-[#C8A972]/30 bg-[#100F0D] space-y-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => onOpenEvidence(item.evidence_id)}
-                          className="font-mono font-bold px-2 py-0.5 rounded bg-cyan-600 text-white hover:bg-cyan-500"
+                          className="font-mono font-bold px-2 py-0.5 rounded bg-[#C8A972] text-[#120F0B] hover:bg-[#C8A972]"
                         >
                           {item.evidence_id}
                         </button>
-                        <span className="font-semibold text-slate-100">{item.original_filename}</span>
+                        <span className="font-semibold text-[#F0ECE3]">{item.original_filename}</span>
                       </div>
                       <EpistemicBadge value={item.epistemic_classification} />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-300">
-                      <div>Type: <b className="text-slate-100">{item.evidence_type.toUpperCase()}</b></div>
-                      <div>Case: <b className="font-mono text-cyan-200">{item.associated_case_id}</b></div>
-                      <div>Device/Record: <b className="text-slate-100">{item.source_device_or_record}</b></div>
-                      <div>Timestamp: <b className="text-slate-100">{item.relevant_timestamp}</b></div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[#B8B0A0]">
+                      <div>Type: <b className="text-[#F0ECE3]">{item.evidence_type.toUpperCase()}</b></div>
+                      <div>Case: <b className="font-mono text-[#D8BC88]">{item.associated_case_id}</b></div>
+                      <div>Device/Record: <b className="text-[#F0ECE3]">{item.source_device_or_record}</b></div>
+                      <div>Timestamp: <b className="text-[#F0ECE3]">{item.relevant_timestamp}</b></div>
                       <div className="col-span-2">
                         Source Ref:{" "}
-                        <code className="bg-[#090f1a] px-1.5 py-0.5 rounded border border-[#2d415f] text-cyan-200">
+                        <code className="bg-[#090807] px-1.5 py-0.5 rounded border border-[#383229] text-[#D8BC88]">
                           {item.exact_source_reference}
                         </code>
                       </div>
                       <div className="col-span-2 flex items-center gap-1.5 pt-0.5">
                         {item.pre_hash_verified && item.post_hash_verified ? (
-                          <ShieldCheck className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#8FC4A5] shrink-0" />
                         ) : (
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#D99844] shrink-0" />
                         )}
                         <span>
                           {item.integrity_verification_status} · Relevance {(item.relevance_to_investigation * 100).toFixed(0)}%
@@ -350,33 +350,33 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
             {/* Strict 4-Tier Epistemic Separation */}
             {activeDecision.epistemic_separation && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
-                <div className="p-3 rounded-xl border border-cyan-500/30 bg-cyan-950/20 text-[11px] space-y-1.5">
+                <div className="p-3 rounded-md border border-[#C8A972]/30 bg-[#C8A972]/8 text-[11px] space-y-1.5">
                   <EpistemicBadge value="EXTRACTED_FACT" />
-                  <ul className="list-disc pl-4 space-y-0.5 text-slate-300">
+                  <ul className="list-disc pl-4 space-y-0.5 text-[#B8B0A0]">
                     {(activeDecision.epistemic_separation.directly_extracted_facts || []).slice(0, 3).map((x, i) => (
                       <li key={i}>{x}</li>
                     ))}
                     {!(activeDecision.epistemic_separation.directly_extracted_facts || []).length && <li>None recorded</li>}
                   </ul>
                 </div>
-                <div className="p-3 rounded-xl border border-blue-500/30 bg-blue-950/20 text-[11px] space-y-1.5">
+                <div className="p-3 rounded-md border border-[#26221C] bg-[#100F0D] text-[11px] space-y-1.5">
                   <EpistemicBadge value="DETERMINISTIC_FINDING" />
-                  <ul className="list-disc pl-4 space-y-0.5 text-slate-300">
+                  <ul className="list-disc pl-4 space-y-0.5 text-[#B8B0A0]">
                     {(activeDecision.epistemic_separation.deterministic_analytical_findings || []).slice(0, 3).map((x, i) => (
                       <li key={i}>{x}</li>
                     ))}
                     {!(activeDecision.epistemic_separation.deterministic_analytical_findings || []).length && <li>No flagged anomalies</li>}
                   </ul>
                 </div>
-                <div className="p-3 rounded-xl border border-violet-500/30 bg-violet-950/20 text-[11px] space-y-1.5">
+                <div className="p-3 rounded-md border border-dashed border-[#383229] bg-[#100F0D] text-[11px] space-y-1.5">
                   <EpistemicBadge value="AI_INTERPRETATION" />
-                  <p className="text-slate-300">
+                  <p className="text-[#B8B0A0]">
                     {(activeDecision.epistemic_separation.ai_interpretations || [])[0] || "Deterministic summary only"}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-950/20 text-[11px] space-y-1.5">
+                <div className="p-3 rounded-md border border-[#D99844]/30 bg-[#D99844]/10 text-[11px] space-y-1.5">
                   <EpistemicBadge value="UNVERIFIED_HYPOTHESIS" />
-                  <ul className="list-disc pl-4 space-y-0.5 text-slate-300">
+                  <ul className="list-disc pl-4 space-y-0.5 text-[#B8B0A0]">
                     {(activeDecision.epistemic_separation.unverified_hypotheses || []).slice(0, 3).map((x, i) => (
                       <li key={i}>{x}</li>
                     ))}
@@ -389,48 +389,48 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
 
           {/* Two Columns: Why Selected vs Why Alternatives Deprioritised */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-              <div className="border-b border-[#1f2f47] pb-2.5">
-                <h2 className="text-sm font-bold tracking-wide text-slate-100 uppercase">Why It Is Selected</h2>
-                <p className="text-xs text-slate-400">Supporting records, entities, timestamps, findings, corroboration, and conflicts.</p>
+            <section className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
+              <div className="border-b border-[#26221C] pb-2.5">
+                <h2 className="text-sm font-semibold text-[#F0ECE3]">Why It Is Selected</h2>
+                <p className="text-xs text-[#918878]">Supporting records, entities, timestamps, findings, corroboration, and conflicts.</p>
               </div>
               {selectedItems.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4">No selected items in current examination.</p>
+                <p className="text-xs text-[#7A7164] py-4">No selected items in current examination.</p>
               ) : (
                 <div className="space-y-3">
                   {selectedItems.map((item) => (
-                    <div key={item.evidence_id} className="p-3.5 rounded-xl border border-[#1f2f47] bg-[#0c1320] space-y-2 text-xs">
+                    <div key={item.evidence_id} className="p-3.5 rounded-md border border-[#26221C] bg-[#100F0D] space-y-2 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-semibold text-cyan-300">{item.evidence_id}</span>
-                        <span className="text-[11px] text-slate-400">{item.original_filename}</span>
+                        <span className="font-mono font-semibold text-[#D8BC88]">{item.evidence_id}</span>
+                        <span className="text-[11px] text-[#918878]">{item.original_filename}</span>
                       </div>
-                      <p className="text-slate-200"><b className="text-slate-100">Selection Reason:</b> {item.reason_for_selection}</p>
-                      <p className="text-slate-300"><b className="text-slate-100">Extracted Info:</b> {item.extracted_information}</p>
+                      <p className="text-[#F0ECE3]"><b className="text-[#F0ECE3]">Selection Reason:</b> {item.reason_for_selection}</p>
+                      <p className="text-[#B8B0A0]"><b className="text-[#F0ECE3]">Extracted Info:</b> {item.extracted_information}</p>
                       {item.related_entities.length > 0 && (
                         <div className="flex flex-wrap gap-1 items-center text-[11px]">
-                          <span className="font-semibold text-slate-400">Entities:</span>
+                          <span className="font-semibold text-[#918878]">Entities:</span>
                           {item.related_entities.slice(0, 6).map((ent) => (
-                            <span key={ent.entity_id} className="px-1.5 py-0.5 rounded bg-[#090f1a] border border-[#2d415f] text-slate-200">
+                            <span key={ent.entity_id} className="px-1.5 py-0.5 rounded bg-[#090807] border border-[#383229] text-[#F0ECE3]">
                               {ent.entity_type}: {ent.label}
                             </span>
                           ))}
                         </div>
                       )}
                       {item.supporting_findings.length > 0 && (
-                        <div className="text-[11px] text-slate-300">
+                        <div className="text-[11px] text-[#B8B0A0]">
                           <b>Supporting Findings:</b> {item.supporting_findings.map((f) => `${f.finding_id} (${f.severity})`).join(", ")}
                         </div>
                       )}
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="font-semibold text-slate-400">Corroborating:</span>
+                        <span className="font-semibold text-[#918878]">Corroborating:</span>
                         <EvidenceChipList ids={item.corroborating_evidence} onOpenEvidence={onOpenEvidence} emptyLabel="None detected" />
                       </div>
                       {item.contradictory_evidence.length > 0 && (
-                        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/35 text-[11px] text-amber-200">
+                        <div className="p-2 rounded-lg bg-[#D99844]/10 border border-[#D99844]/35 text-[11px] text-[#E0B46C]">
                           <b>Contradictions:</b> {item.contradictory_evidence.map((c) => `${c.contradiction_id}: ${c.title}`).join(" | ")}
                         </div>
                       )}
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#918878]">
                         <b>Uncertainty:</b> {item.confidence_and_uncertainty}
                       </div>
                     </div>
@@ -439,51 +439,51 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
               )}
             </section>
 
-            <section className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-              <div className="flex items-start justify-between gap-2 border-b border-[#1f2f47] pb-2.5">
+            <section className="bg-[#141210] rounded-lg border border-[#26221C] p-5 space-y-3">
+              <div className="flex items-start justify-between gap-2 border-b border-[#26221C] pb-2.5">
                 <div>
-                  <h2 className="text-sm font-bold tracking-wide text-slate-100 uppercase">Why Alternatives Were Lower Priority</h2>
-                  <p className="text-xs text-slate-400">Non-selection never implies evidence is false or irrelevant forever.</p>
+                  <h2 className="text-sm font-semibold text-[#F0ECE3]">Why Alternatives Were Lower Priority</h2>
+                  <p className="text-xs text-[#918878]">Non-selection never implies evidence is false or irrelevant forever.</p>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                <span className="text-[11px] font-mono text-[#918878] shrink-0">
                   {rejectedItems.length} of {totalRejected}
                 </span>
               </div>
 
               {activeDecision.rejected_truncated && (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-[11px] text-amber-200">
+                <div className="p-2.5 rounded-lg bg-[#D99844]/10 border border-[#D99844]/35 text-[11px] text-[#E0B46C]">
                   Showing first {rejectedItems.length} of {totalRejected} unselected alternatives (truncated for display responsiveness).
                 </div>
               )}
 
               {rejectedItems.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4">No alternative files were excluded in this decision.</p>
+                <p className="text-xs text-[#7A7164] py-4">No alternative files were excluded in this decision.</p>
               ) : (
                 <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1">
                   {rejectedItems.map((alt) => (
-                    <div key={alt.evidence_id} className="p-3.5 rounded-xl border border-[#1f2f47] bg-[#0c1320] space-y-1.5 text-xs">
+                    <div key={alt.evidence_id} className="p-3.5 rounded-md border border-[#26221C] bg-[#100F0D] space-y-1.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => onOpenEvidence(alt.evidence_id)}
-                            className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-200"
+                            className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#F0ECE3]"
                           >
                             {alt.evidence_id}
                           </button>
-                          <span className="font-medium text-slate-100">{alt.original_filename}</span>
+                          <span className="font-medium text-[#F0ECE3]">{alt.original_filename}</span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#090f1a] border border-[#2d415f] text-slate-300">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#090807] border border-[#383229] text-[#B8B0A0]">
                           {alt.rejection_category.replace(/_/g, " ")}
                         </span>
                       </div>
-                      <p className="text-slate-300">{alt.reason_not_selected}</p>
+                      <p className="text-[#B8B0A0]">{alt.reason_not_selected}</p>
                       {alt.conflicts_with_other_sources.length > 0 && (
-                        <div className="text-[11px] text-amber-300">
+                        <div className="text-[11px] text-[#E0B46C]">
                           Conflicts referenced: {alt.conflicts_with_other_sources.join(", ")}
                         </div>
                       )}
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#918878]">
                         <b>What would make it relevant:</b> {alt.what_would_make_relevant}
                       </div>
                     </div>
@@ -494,42 +494,42 @@ export const EvidenceJustificationPage: React.FC<Props> = ({
           </div>
 
           {/* Workflow Deep-Link Bar */}
-          <div className="bg-[#0c1320] border border-[#1f2f47] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="text-slate-300 font-medium">
-              Continue Investigation Tools workflow for decision <span className="font-mono text-cyan-300">{activeDecision.decision_id}</span>:
+          <div className="bg-[#100F0D] border border-[#26221C] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="text-[#B8B0A0] font-medium">
+              Continue Investigation Tools workflow for decision <span className="font-mono text-[#D8BC88]">{activeDecision.decision_id}</span>:
             </span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => onNavigate("feedback")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#F0ECE3]"
               >
-                <MessageSquareText className="w-3.5 h-3.5 text-cyan-400" />
+                <MessageSquareText className="w-3.5 h-3.5 text-[#C8A972]" />
                 Investigator Feedback
                 <ArrowRight className="w-3 h-3" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("feedback-validation")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#F0ECE3]"
               >
-                <Scale className="w-3.5 h-3.5 text-teal-400" />
+                <Scale className="w-3.5 h-3.5 text-[#8FC4A5]" />
                 Feedback Validation
                 <ArrowRight className="w-3 h-3" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("disambiguation")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#F0ECE3]"
               >
-                <GitBranch className="w-3.5 h-3.5 text-amber-400" />
+                <GitBranch className="w-3.5 h-3.5 text-[#D99844]" />
                 Case Disambiguation
                 <ArrowRight className="w-3 h-3" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("adaptive-reasoning")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E5A44] hover:bg-[#3A6E54] text-[#F0ECE3] font-semibold"
               >
                 <GitCompare className="w-3.5 h-3.5" />
                 Adaptive Reasoning

@@ -81,16 +81,16 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
     <div className="space-y-5">
       <div className="cw-panel p-5 flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Platform Configuration</div>
-          <h1 className="text-xl font-bold text-slate-100">Settings &amp; Local Sovereignty</h1>
-          <p className="text-xs text-slate-400">
+          <div className="text-xs font-medium text-[#D8BC88]">Platform Configuration</div>
+          <h1 className="text-xl font-bold text-[#F0ECE3]">Settings &amp; Local Sovereignty</h1>
+          <p className="text-xs text-[#918878]">
             Configure localhost-only AI providers, processing guardrails, and cross-case pattern abstraction. Unavailable models or tools are reported honestly — never silently downloaded or faked as ready.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadAll()}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-200"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[#F0ECE3]"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh Status
@@ -99,12 +99,12 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
 
       <WorkspaceBanners error={error} success={success} onDismissError={() => setError(null)} onDismissSuccess={() => setSuccess(null)} />
 
-      <div className="p-3 rounded-xl bg-amber-950/25 border border-amber-500/35 text-xs text-amber-200">
-        <b>Deployment Limitation (Single-Investigator Local Mode):</b> Interactive multi-user login UI is deferred for local workstation demonstrations. Keep CASEWEAVE bound strictly to loopback (<code className="text-amber-100">127.0.0.1</code>) and do not expose this service over a network without full authentication and authorisation controls.
+      <div className="p-3 rounded-md bg-[#D99844]/10 border border-[#D99844]/35 text-xs text-[#E0B46C]">
+        <b>Deployment Limitation (Single-Investigator Local Mode):</b> Interactive multi-user login UI is deferred for local workstation demonstrations. Keep CASEWEAVE bound strictly to loopback (<code className="text-[#F0ECE3]">127.0.0.1</code>) and do not expose this service over a network without full authentication and authorisation controls.
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard label="Bind Endpoint" value={health ? `${health.bind_host}:${health.bind_port}` : null} emptyLabel="Loading..." accent="cyan" icon={Lock} />
+        <MetricCard label="Bind Endpoint" value={health ? `${health.bind_host}:${health.bind_port}` : null} emptyLabel="Loading..." accent="brass" icon={Lock} />
         <MetricCard label="Database Mode" value={health?.database_mode?.toUpperCase() || null} subtitle={health?.database_filename} accent={health?.database_mode === "staging" ? "amber" : "teal"} />
         <MetricCard
           label="Active AI Runtime"
@@ -113,15 +113,15 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
           accent={activeHealth?.available ? "teal" : "amber"}
           icon={Cpu}
         />
-        <MetricCard label="Auto Qwen Fine-Tuning" value="DISABLED" subtitle="Offline sovereignty policy" accent="blue" icon={ShieldCheck} />
+        <MetricCard label="Auto Qwen Fine-Tuning" value="DISABLED" subtitle="Offline sovereignty policy" accent="neutral" icon={ShieldCheck} />
       </div>
 
       <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
         <div className="cw-panel p-5 space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Local AI Provider (Loopback Only)</h2>
+          <h2 className="text-xs font-semibold text-[#B8B0A0]">Local AI Provider (Loopback Only)</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-400 mb-1">Provider Mode</label>
+              <label className="block text-[#918878] mb-1">Provider Mode</label>
               <select value={String(form.ai_provider || "deterministic")} onChange={(e) => setField("ai_provider", e.target.value)} className="w-full px-3 py-2 cw-input-dark">
                 <option value="deterministic">Deterministic Local Engine (No LLM)</option>
                 <option value="ollama">Local Ollama (127.0.0.1:11434)</option>
@@ -129,29 +129,29 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
               </select>
             </div>
             <div>
-              <label className="block text-slate-400 mb-1">Active Investigator</label>
+              <label className="block text-[#918878] mb-1">Active Investigator</label>
               <input value={String(form.active_investigator || "")} onChange={(e) => setField("active_investigator", e.target.value)} className="w-full px-3 py-2 cw-input-dark" />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1">Ollama Base URL</label>
+              <label className="block text-[#918878] mb-1">Ollama Base URL</label>
               <input value={String(form.ollama_base_url || "")} onChange={(e) => setField("ollama_base_url", e.target.value)} className="w-full px-3 py-2 cw-input-dark font-mono" />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1">Ollama Model</label>
+              <label className="block text-[#918878] mb-1">Ollama Model</label>
               <input value={String(form.ollama_model || "")} onChange={(e) => setField("ollama_model", e.target.value)} className="w-full px-3 py-2 cw-input-dark font-mono" />
             </div>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-[#1f2f47]">
-            <label className="flex items-center gap-2 text-slate-200 cursor-pointer">
+          <div className="space-y-2 pt-2 border-t border-[#26221C]">
+            <label className="flex items-center gap-2 text-[#F0ECE3] cursor-pointer">
               <input type="checkbox" checked={Boolean(form.ollama_enabled)} onChange={(e) => setField("ollama_enabled", e.target.checked)} />
               Enable Local Ollama integration (falls back deterministically when unreachable)
             </label>
-            <label className="flex items-center gap-2 text-slate-200 cursor-pointer">
+            <label className="flex items-center gap-2 text-[#F0ECE3] cursor-pointer">
               <input type="checkbox" checked={Boolean(form.privacy_lock_offline ?? true)} onChange={(e) => setField("privacy_lock_offline", e.target.checked)} />
               Strict Offline Sovereignty Lock (block all external network endpoints)
             </label>
-            <label className="flex items-center gap-2 text-slate-200 cursor-pointer">
+            <label className="flex items-center gap-2 text-[#F0ECE3] cursor-pointer">
               <input type="checkbox" checked={Boolean(form.cross_case_learning_enabled ?? true)} onChange={(e) => setField("cross_case_learning_enabled", e.target.checked)} />
               Allow scrubbed structural cross-case pattern transfer (case PII/facts stay strictly isolated)
             </label>
@@ -159,33 +159,33 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
         </div>
 
         <div className="cw-panel p-5 space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Extraction &amp; Safety Limits</h2>
+          <h2 className="text-xs font-semibold text-[#B8B0A0]">Extraction &amp; Safety Limits</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-400 mb-1">Max Upload (MB)</label>
+              <label className="block text-[#918878] mb-1">Max Upload (MB)</label>
               <input type="number" min={1} max={2048} value={Number(form.max_upload_mb ?? 500)} onChange={(e) => setField("max_upload_mb", Number(e.target.value))} className="w-full px-3 py-2 cw-input-dark font-mono" />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1">Extraction Timeout (s)</label>
+              <label className="block text-[#918878] mb-1">Extraction Timeout (s)</label>
               <input type="number" min={5} max={600} value={Number(form.extraction_timeout_seconds ?? 60)} onChange={(e) => setField("extraction_timeout_seconds", Number(e.target.value))} className="w-full px-3 py-2 cw-input-dark font-mono" />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1">Archive Max Files</label>
+              <label className="block text-[#918878] mb-1">Archive Max Files</label>
               <input type="number" min={10} max={5000} value={Number(form.archive_max_files ?? 800)} onChange={(e) => setField("archive_max_files", Number(e.target.value))} className="w-full px-3 py-2 cw-input-dark font-mono" />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1">Video Sample Frames</label>
+              <label className="block text-[#918878] mb-1">Video Sample Frames</label>
               <input type="number" min={1} max={12} value={Number(form.video_max_frames_sample ?? 4)} onChange={(e) => setField("video_max_frames_sample", Number(e.target.value))} className="w-full px-3 py-2 cw-input-dark font-mono" />
             </div>
           </div>
 
           {hw && (
-            <div className="p-3 rounded-xl bg-[#090f1a] border border-[#1f2f47] text-[11px] text-slate-300 space-y-1">
-              <div className="font-semibold text-slate-200">Host Hardware Telemetry</div>
-              <div className="font-mono text-slate-400">
+            <div className="p-3 rounded-md bg-[#090807] border border-[#26221C] text-[11px] text-[#B8B0A0] space-y-1">
+              <div className="font-semibold text-[#F0ECE3]">Host Hardware Telemetry</div>
+              <div className="font-mono text-[#918878]">
                 {hw.os_name} ({hw.architecture}) · {hw.cpu_cores_logical} logical cores · RAM {hw.ram_available_gb}/{hw.ram_total_gb} GB free
               </div>
-              <div className="font-mono text-slate-400">
+              <div className="font-mono text-[#918878]">
                 Disk {hw.disk_free_gb}/{hw.disk_total_gb} GB free · VRAM max {hw.vram_max_gb} GB
               </div>
             </div>
@@ -195,7 +195,7 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
             <button
               type="submit"
               disabled={saving || loading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#C8A972] hover:bg-[#D6BA86] text-[#120F0B] disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
               {saving ? "Saving..." : "Save Settings"}
@@ -205,8 +205,8 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
       </form>
 
       <div className="cw-panel p-5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-          <Wrench className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#B8B0A0]">
+          <Wrench className="w-3.5 h-3.5 text-[#C8A972]" />
           Local Forensic Tools &amp; Model Readiness (Honest Live Check)
         </div>
         <DataTable
@@ -217,19 +217,19 @@ export const SettingsPage: React.FC<Props> = ({ onHealthUpdated }) => {
           emptyTitle="No tool checks returned"
           emptyMessage="Backend /api/health reports local OCR, FFmpeg, FFprobe, and Whisper readiness here."
           columns={[
-            { key: "name", header: "Tool", render: (r) => <span className="font-mono text-cyan-300">{r.name}</span> },
-            { key: "purpose", header: "Purpose", render: (r) => <span className="text-slate-300">{r.purpose}</span> },
-            { key: "engine", header: "Active Engine", render: (r) => <span className="font-mono text-[11px] text-slate-400">{r.engine || "—"}</span> },
+            { key: "name", header: "Tool", render: (r) => <span className="font-mono text-[#D8BC88]">{r.name}</span> },
+            { key: "purpose", header: "Purpose", render: (r) => <span className="text-[#B8B0A0]">{r.purpose}</span> },
+            { key: "engine", header: "Active Engine", render: (r) => <span className="font-mono text-[11px] text-[#918878]">{r.engine || "—"}</span> },
             {
               key: "status",
               header: "Status",
               render: (r) =>
                 r.available ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded-full border bg-teal-500/15 text-teal-200 border-teal-500/35">Ready</span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded border bg-[#7FB897]/10 text-[#8FC4A5] border-[#7FB897]/35">Ready</span>
                 ) : r.library_installed ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded-full border bg-amber-500/15 text-amber-200 border-amber-500/35">Weights pending</span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded border bg-[#D99844]/12 text-[#E0B46C] border-[#D99844]/35">Weights pending</span>
                 ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded-full border bg-slate-700/50 text-slate-300 border-slate-500/40">Optional (Not installed)</span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded border bg-[#1B1814] text-[#B8B0A0] border-[#383229]">Optional (Not installed)</span>
                 ),
             },
           ]}

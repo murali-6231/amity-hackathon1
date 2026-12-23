@@ -34,20 +34,20 @@ interface Props {
 }
 
 const FEEDBACK_STATUS_STYLES: Record<string, { label: string; cls: string }> = {
-  submitted: { label: "Submitted", cls: "bg-slate-700/40 text-slate-200 border-slate-500/40" },
-  under_validation: { label: "Under Validation", cls: "bg-blue-500/15 text-blue-200 border-blue-500/35" },
-  accepted: { label: "Accepted", cls: "bg-teal-500/15 text-teal-200 border-teal-500/35" },
-  awaiting_clarification: { label: "Awaiting Clarification", cls: "bg-amber-500/15 text-amber-200 border-amber-500/35" },
-  rejected_unrelated: { label: "Rejected", cls: "bg-rose-500/15 text-rose-200 border-rose-500/35" },
-  quarantined_for_review: { label: "Quarantined", cls: "bg-violet-500/15 text-violet-200 border-violet-500/35" },
-  incorporated: { label: "Incorporated", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-500/40" },
+  submitted: { label: "Submitted", cls: "bg-[#1B1814] text-[#F0ECE3] border-[#383229]" },
+  under_validation: { label: "Under Validation", cls: "bg-[#1B1814] text-[#F0ECE3] border-[#383229]" },
+  accepted: { label: "Accepted", cls: "bg-[#7FB897]/10 text-[#8FC4A5] border-[#7FB897]/35" },
+  awaiting_clarification: { label: "Awaiting Clarification", cls: "bg-[#D99844]/12 text-[#E0B46C] border-[#D99844]/35" },
+  rejected_unrelated: { label: "Rejected", cls: "bg-[#C96862]/12 text-[#E09B97] border-[#C96862]/35" },
+  quarantined_for_review: { label: "Quarantined", cls: "bg-[#1B1814] text-[#E0B46C] border-dashed border-[#D99844]/45" },
+  incorporated: { label: "Incorporated", cls: "bg-[#7FB897]/15 text-[#8FC4A5] border-[#7FB897]/40" },
 };
 
 const OUTCOME_STYLES: Record<string, string> = {
-  ACCEPTED: "bg-teal-500/15 text-teal-200 border-teal-500/35",
-  NEEDS_CLARIFICATION: "bg-amber-500/15 text-amber-200 border-amber-500/35",
-  QUARANTINED_FOR_REVIEW: "bg-violet-500/15 text-violet-200 border-violet-500/35",
-  REJECTED: "bg-rose-500/15 text-rose-200 border-rose-500/35",
+  ACCEPTED: "bg-[#7FB897]/10 text-[#8FC4A5] border-[#7FB897]/35",
+  NEEDS_CLARIFICATION: "bg-[#D99844]/12 text-[#E0B46C] border-[#D99844]/35",
+  QUARANTINED_FOR_REVIEW: "bg-[#1B1814] text-[#E0B46C] border-dashed border-[#D99844]/45",
+  REJECTED: "bg-[#C96862]/12 text-[#E09B97] border-[#C96862]/35",
 };
 
 const CATEGORY_OPTIONS = [
@@ -229,17 +229,17 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onNavigate("feedback-validation")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-slate-200"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-[#F0ECE3]"
             >
-              <Scale className="w-3.5 h-3.5 text-cyan-400" />
+              <Scale className="w-3.5 h-3.5 text-[#C8A972]" />
               Validation Queue
             </button>
             <button
               type="button"
               onClick={() => onNavigate("disambiguation")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-slate-200"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-[#F0ECE3]"
             >
-              <GitBranch className="w-3.5 h-3.5 text-amber-400" />
+              <GitBranch className="w-3.5 h-3.5 text-[#D99844]" />
               Disambiguation
             </button>
           </div>
@@ -255,28 +255,28 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
 
       {/* Lifecycle Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <MetricCard label="Visible Submissions" value={counts.total} subtitle={scopeAllCases ? "All cases" : activeCase.case_id} accent="cyan" icon={MessageSquareText} />
-        <MetricCard label="Gateway Accepted" value={counts.accepted} subtitle="Verified case proof" accent="teal" icon={ShieldCheck} />
-        <MetricCard label="Needs Clarification" value={counts.clarify} subtitle="Pending context/details" accent="amber" icon={GitBranch} />
-        <MetricCard label="Quarantined" value={counts.quarantined} subtitle="Cross-case or review hold" accent="violet" icon={ShieldAlert} />
-        <MetricCard label="Incorporated" value={counts.incorporated} subtitle="Verified learning memory" accent="blue" icon={CheckCircle2} />
+        <MetricCard label="Visible Submissions" value={counts.total} subtitle={scopeAllCases ? "All cases" : activeCase.case_id} accent="brass" icon={MessageSquareText} />
+        <MetricCard label="Gateway Accepted" value={counts.accepted} subtitle="Verified case proof" accent="success" icon={ShieldCheck} />
+        <MetricCard label="Needs Clarification" value={counts.clarify} subtitle="Pending context/details" accent="warning" icon={GitBranch} />
+        <MetricCard label="Quarantined" value={counts.quarantined} subtitle="Cross-case or review hold" accent="neutral" icon={ShieldAlert} />
+        <MetricCard label="Incorporated" value={counts.incorporated} subtitle="Verified learning memory" accent="neutral" icon={CheckCircle2} />
       </div>
 
       {/* Submission Form with Original vs Correction Side-by-Side */}
-      <form onSubmit={handleSubmit} className="bg-[#101929] border border-[#1f2f47] rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2f47] pb-3">
+      <form onSubmit={handleSubmit} className="bg-[#141210] border border-[#26221C] rounded-lg p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26221C] pb-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-100 uppercase tracking-wide">Submit Evidence-Linked Correction</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <h2 className="text-sm font-semibold text-[#F0ECE3]">Submit Evidence-Linked Correction</h2>
+            <p className="text-xs text-[#918878] mt-0.5">
               Unverified feedback never alters AI conclusions or enters verified learning memory automatically.
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-[11px] text-[#B8B0A0] cursor-pointer">
             <input
               type="checkbox"
               checked={startNewContext}
               onChange={(e) => setStartNewContext(e.target.checked)}
-              className="rounded border-[#2d415f] bg-[#090f1a]"
+              className="rounded border-[#383229] bg-[#090807]"
             />
             Start new feedback context sequence
           </label>
@@ -284,7 +284,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+            <label className="block text-xs font-medium text-[#918878] mb-1">
               Target Decision (Optional)
             </label>
             <select
@@ -302,7 +302,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+            <label className="block text-xs font-medium text-[#918878] mb-1">
               Correction Category
             </label>
             <select
@@ -317,7 +317,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+            <label className="block text-xs font-medium text-[#918878] mb-1">
               Explicit Case ID (Blank = Auto-Disambiguate)
             </label>
             <select
@@ -337,54 +337,54 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
 
         {/* Side-by-Side Original Conclusion vs Proposed Correction */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-[#090f1a] border border-[#1f2f47] space-y-2 text-xs">
+          <div className="p-4 rounded-md bg-[#090807] border border-[#26221C] space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-medium text-[#918878]">
                 Original Conclusion (Immutable Snapshot)
               </span>
               {activeDecision && (
-                <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#162236] border border-[#2d415f] text-cyan-300">
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#1B1814] border border-[#383229] text-[#D8BC88]">
                   {activeDecision.decision_id}
                 </span>
               )}
             </div>
             {activeDecision ? (
-              <div className="space-y-2 text-slate-200">
+              <div className="space-y-2 text-[#F0ECE3]">
                 <p className="text-xs leading-relaxed">
                   {activeDecision.initial_snapshot?.summary_explanation || activeDecision.summary_explanation}
                 </p>
                 <div className="flex flex-wrap gap-1.5 items-center text-[11px]">
-                  <span className="text-slate-400">Selected:</span>
+                  <span className="text-[#918878]">Selected:</span>
                   {(activeDecision.initial_snapshot?.selected_evidence_ids || activeDecision.selected_evidence.map((e) => e.evidence_id)).length > 0 ? (
                     (activeDecision.initial_snapshot?.selected_evidence_ids || activeDecision.selected_evidence.map((e) => e.evidence_id)).map((eid) => (
                       <button
                         key={eid}
                         type="button"
                         onClick={() => onOpenEvidence(eid)}
-                        className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 hover:bg-cyan-500/25"
+                        className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#C8A972]/15 text-[#D8BC88] border border-[#C8A972]/35 hover:bg-[#C8A972]/25"
                       >
                         {eid}
                       </button>
                     ))
                   ) : (
-                    <span className="text-amber-300">None (Abstained)</span>
+                    <span className="text-[#E0B46C]">None (Abstained)</span>
                   )}
                 </div>
                 {activeDecision.confidence_assessment && (
-                  <div className="text-[11px] text-slate-400 font-mono">
+                  <div className="text-[11px] text-[#918878] font-mono">
                     Stance: {activeDecision.confidence_assessment.stance_label} · Score {(activeDecision.confidence_assessment.confidence_score * 100).toFixed(0)}%
                   </div>
                 )}
               </div>
             ) : (
-              <div className="text-xs text-slate-500 italic py-4">
+              <div className="text-xs text-[#7A7164] italic py-4">
                 No decision selected. Submit general feedback or generate an examination in Evidence Justification first.
               </div>
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-[#0c1320] border border-cyan-500/30 space-y-2 text-xs">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+          <div className="p-4 rounded-md bg-[#100F0D] border border-[#C8A972]/30 space-y-2 text-xs">
+            <label className="block text-xs font-medium text-[#D8BC88]">
               Proposed Correction (Preserved Separately)
             </label>
             <textarea
@@ -398,8 +398,8 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-            Supporting Rationale &amp; Specific Feedback <span className="text-rose-400">*</span>
+          <label className="block text-xs font-medium text-[#918878] mb-1">
+            Supporting Rationale &amp; Specific Feedback <span className="text-[#C96862]">*</span>
           </label>
           <textarea
             rows={3}
@@ -412,10 +412,10 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
         </div>
 
         {/* Evidence Reference Attachment */}
-        <div className="p-3.5 rounded-xl bg-[#090f1a] border border-[#1f2f47] space-y-2.5 text-xs">
+        <div className="p-3.5 rounded-md bg-[#090807] border border-[#26221C] space-y-2.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-slate-200">Attach Supporting Evidence References</span>
-            <span className="text-[11px] text-slate-400 font-mono">{attachedRefs.length} attached</span>
+            <span className="font-semibold text-[#F0ECE3]">Attach Supporting Evidence References</span>
+            <span className="text-[11px] text-[#918878] font-mono">{attachedRefs.length} attached</span>
           </div>
 
           {evidence.length > 0 ? (
@@ -429,8 +429,8 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                     onClick={() => toggleEvidenceChip(ef.evidence_id)}
                     className={`px-2 py-1 rounded-lg border text-[11px] font-mono transition ${
                       active
-                        ? "bg-cyan-600 text-white border-cyan-500"
-                        : "bg-[#101929] text-slate-300 border-[#2d415f] hover:border-cyan-500/50"
+                        ? "bg-[#C8A972] text-[#120F0B] border-[#C8A972]"
+                        : "bg-[#141210] text-[#B8B0A0] border-[#383229] hover:border-[#C8A972]/60"
                     }`}
                   >
                     {active ? "✓ " : "+ "}
@@ -440,7 +440,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
               })}
             </div>
           ) : (
-            <div className="text-[11px] text-slate-500">No evidence files uploaded to {activeCase.case_id} yet.</div>
+            <div className="text-[11px] text-[#7A7164]">No evidence files uploaded to {activeCase.case_id} yet.</div>
           )}
 
           <div className="flex flex-wrap gap-2 items-center pt-1">
@@ -465,9 +465,9 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleAddCustomRef}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#2d415f] bg-[#162236] hover:bg-[#1e2f4b] text-xs font-medium text-slate-200"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#383229] bg-[#1B1814] hover:bg-[#231F1A] text-xs font-medium text-[#F0ECE3]"
             >
-              <PlusCircle className="w-3.5 h-3.5 text-cyan-400" />
+              <PlusCircle className="w-3.5 h-3.5 text-[#C8A972]" />
               Attach Ref
             </button>
           </div>
@@ -477,14 +477,14 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
               {attachedRefs.map((ref, idx) => (
                 <span
                   key={`${ref.evidence_id}-${ref.source_location}-${idx}`}
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-200 text-[11px] font-mono"
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#C8A972]/15 border border-[#C8A972]/35 text-[#D8BC88] text-[11px] font-mono"
                 >
                   {ref.evidence_id}@{ref.source_location}
                   <button
                     type="button"
                     aria-label={`Remove ${ref.evidence_id}`}
                     onClick={() => setAttachedRefs((prev) => prev.filter((_, i) => i !== idx))}
-                    className="hover:text-white"
+                    className="hover:text-[#F0ECE3]"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -498,12 +498,12 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
           <button
             type="submit"
             disabled={submitting || !feedbackText.trim()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-semibold bg-[#C8A972] hover:bg-[#D6BA86] text-[#120F0B] disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
             {submitting ? "Submitting & Validating..." : "Submit Feedback to Gateway"}
           </button>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-[#918878]">
             Feedback enters the validation gateway immediately; accepted items remain eligible for adaptive self-correction and human review.
           </span>
         </div>
@@ -513,15 +513,15 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div className="xl:col-span-2 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-100 uppercase tracking-wide">
+            <h2 className="text-sm font-semibold text-[#F0ECE3]">
               Submitted Feedback Ledger ({feedbackList.length})
             </h2>
-            <div className="inline-flex rounded-lg border border-[#1f2f47] bg-[#090f1a] p-0.5 text-[11px]">
+            <div className="inline-flex rounded-lg border border-[#26221C] bg-[#090807] p-0.5 text-[11px]">
               <button
                 type="button"
                 onClick={() => setScopeAllCases(false)}
                 className={`px-2.5 py-1 rounded-md font-medium ${
-                  !scopeAllCases ? "bg-[#162236] text-cyan-200 border border-cyan-500/30" : "text-slate-400"
+                  !scopeAllCases ? "bg-[#1B1814] text-[#D8BC88] border border-[#C8A972]/30" : "text-[#918878]"
                 }`}
               >
                 {activeCase.case_id}
@@ -530,7 +530,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                 type="button"
                 onClick={() => setScopeAllCases(true)}
                 className={`px-2.5 py-1 rounded-md font-medium ${
-                  scopeAllCases ? "bg-[#162236] text-cyan-200 border border-cyan-500/30" : "text-slate-400"
+                  scopeAllCases ? "bg-[#1B1814] text-[#D8BC88] border border-[#C8A972]/30" : "text-[#918878]"
                 }`}
               >
                 All Cases
@@ -554,8 +554,8 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                   header: "Feedback ID",
                   render: (r) => (
                     <div>
-                      <div className="font-mono font-semibold text-cyan-300">{r.feedback_id}</div>
-                      <div className="text-[10px] text-slate-400">{r.feedback_category.replace(/_/g, " ")}</div>
+                      <div className="font-mono font-semibold text-[#D8BC88]">{r.feedback_id}</div>
+                      <div className="text-[11px] text-[#918878]">{r.feedback_category.replace(/_/g, " ")}</div>
                     </div>
                   ),
                 },
@@ -564,8 +564,8 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                   header: "Case / Decision",
                   render: (r) => (
                     <div className="font-mono text-[11px]">
-                      <div className="text-slate-200">{r.associated_case_id || "Ambiguous"}</div>
-                      <div className="text-[10px] text-slate-500">{r.decision_id || "—"}</div>
+                      <div className="text-[#F0ECE3]">{r.associated_case_id || "Ambiguous"}</div>
+                      <div className="text-[11px] text-[#7A7164]">{r.decision_id || "—"}</div>
                     </div>
                   ),
                 },
@@ -573,7 +573,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                   key: "outcome",
                   header: "Gateway Outcome",
                   render: (r) => (
-                    <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${OUTCOME_STYLES[r.validation_outcome] || "bg-slate-700/40 text-slate-200 border-slate-500/40"}`}>
+                    <span className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${OUTCOME_STYLES[r.validation_outcome] || "bg-[#1B1814] text-[#F0ECE3] border-[#383229]"}`}>
                       {r.validation_outcome}
                     </span>
                   ),
@@ -582,14 +582,14 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                   key: "status",
                   header: "Lifecycle Status",
                   render: (r) => {
-                    const st = FEEDBACK_STATUS_STYLES[r.status] || { label: r.status, cls: "bg-slate-700/40 text-slate-200 border-slate-500/40" };
-                    return <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${st.cls}`}>{st.label}</span>;
+                    const st = FEEDBACK_STATUS_STYLES[r.status] || { label: r.status, cls: "bg-[#1B1814] text-[#F0ECE3] border-[#383229]" };
+                    return <span className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${st.cls}`}>{st.label}</span>;
                   },
                 },
                 {
                   key: "summary",
                   header: "Summary",
-                  render: (r) => <div className="max-w-xs truncate text-[11px] text-slate-300">{r.feedback_text}</div>,
+                  render: (r) => <div className="max-w-xs truncate text-[11px] text-[#B8B0A0]">{r.feedback_text}</div>,
                 },
               ]}
             />
@@ -597,41 +597,41 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
         </div>
 
         {/* Selected Entry Detail & Immutable Status Event Timeline */}
-        <div className="bg-[#101929] border border-[#1f2f47] rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-[#1f2f47] pb-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="bg-[#141210] border border-[#26221C] rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-[#26221C] pb-2">
+            <h3 className="text-xs font-semibold text-[#F0ECE3] flex items-center gap-1.5">
+              <History className="w-3.5 h-3.5 text-[#C8A972]" />
               Feedback Detail &amp; History
             </h3>
             {inspectedFeedback && (
-              <span className="font-mono text-[10px] text-cyan-300">{inspectedFeedback.feedback_id}</span>
+              <span className="font-mono text-[11px] text-[#D8BC88]">{inspectedFeedback.feedback_id}</span>
             )}
           </div>
 
           {!inspectedFeedback ? (
-            <div className="text-xs text-slate-500 py-8 text-center">
+            <div className="text-xs text-[#7A7164] py-8 text-center">
               Click any row in the feedback ledger to compare the preserved original snapshot against the proposed correction and view its append-only status history.
             </div>
           ) : (
             <div className="space-y-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#090f1a] border border-[#1f2f47] space-y-1.5">
-                <div className="text-[10px] uppercase font-semibold text-slate-400">Original Conclusion Snapshot</div>
-                <div className="text-slate-200 leading-relaxed">
+              <div className="p-3 rounded-md bg-[#090807] border border-[#26221C] space-y-1.5">
+                <div className="text-xs font-medium text-[#918878]">Original Conclusion Snapshot</div>
+                <div className="text-[#F0ECE3] leading-relaxed">
                   {inspectedFeedback.original_conclusion_snapshot?.summary_explanation || "No decision linked at submission."}
                 </div>
                 {inspectedFeedback.original_conclusion_snapshot?.selected_evidence_ids && (
-                  <div className="text-[10px] font-mono text-slate-400">
+                  <div className="text-[11px] font-mono text-[#918878]">
                     Selected: {inspectedFeedback.original_conclusion_snapshot.selected_evidence_ids.join(", ") || "none"}
                   </div>
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0c1320] border border-cyan-500/30 space-y-1.5">
-                <div className="text-[10px] uppercase font-semibold text-cyan-300">Proposed Correction &amp; Rationale</div>
+              <div className="p-3 rounded-md bg-[#100F0D] border border-[#C8A972]/30 space-y-1.5">
+                <div className="text-xs font-medium text-[#D8BC88]">Proposed Correction &amp; Rationale</div>
                 {inspectedFeedback.proposed_correction_text && (
-                  <div className="text-slate-100 font-medium">{inspectedFeedback.proposed_correction_text}</div>
+                  <div className="text-[#F0ECE3] font-medium">{inspectedFeedback.proposed_correction_text}</div>
                 )}
-                <div className="text-slate-300">{inspectedFeedback.feedback_text}</div>
+                <div className="text-[#B8B0A0]">{inspectedFeedback.feedback_text}</div>
                 {inspectedFeedback.referenced_evidence.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-1">
                     {inspectedFeedback.referenced_evidence.map((ref, i) => (
@@ -639,7 +639,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                         key={i}
                         type="button"
                         onClick={() => onOpenEvidence(ref.evidence_id, ref.source_location)}
-                        className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/35"
+                        className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#C8A972]/15 text-[#D8BC88] border border-[#C8A972]/35"
                       >
                         {ref.evidence_id}{ref.source_location ? ` (${ref.source_location})` : ""}
                       </button>
@@ -649,41 +649,41 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-[10px] uppercase font-semibold text-slate-400">
+                <div className="text-xs font-medium text-[#918878]">
                   Append-Only Lifecycle Events ({historyEvents.length})
                 </div>
                 {loadingHistory ? (
-                  <div className="text-[11px] text-slate-400">Loading history...</div>
+                  <div className="text-[11px] text-[#918878]">Loading history...</div>
                 ) : historyEvents.length === 0 ? (
-                  <div className="text-[11px] text-slate-500">No lifecycle events recorded.</div>
+                  <div className="text-[11px] text-[#7A7164]">No lifecycle events recorded.</div>
                 ) : (
                   <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
                     {historyEvents.map((ev) => (
-                      <div key={ev.event_id} className="p-2.5 rounded-lg bg-[#090f1a] border border-[#1f2f47] text-[11px] space-y-0.5">
+                      <div key={ev.event_id} className="p-2.5 rounded-lg bg-[#090807] border border-[#26221C] text-[11px] space-y-0.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-semibold text-slate-100">
+                          <span className="font-mono font-semibold text-[#F0ECE3]">
                             {ev.from_status ? `${ev.from_status} → ` : ""}{ev.to_status}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-[11px] text-[#7A7164] font-mono">
                             {ev.created_at ? new Date(ev.created_at).toLocaleTimeString() : ""}
                           </span>
                         </div>
-                        <div className="text-slate-400">
-                          {ev.validation_outcome && <span className="text-cyan-300 mr-1.5">[{ev.validation_outcome}]</span>}
+                        <div className="text-[#918878]">
+                          {ev.validation_outcome && <span className="text-[#D8BC88] mr-1.5">[{ev.validation_outcome}]</span>}
                           actor: {ev.actor}
                         </div>
-                        {ev.reason && <div className="text-slate-300">{ev.reason}</div>}
+                        {ev.reason && <div className="text-[#B8B0A0]">{ev.reason}</div>}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#1f2f47]">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#26221C]">
                 <button
                   type="button"
                   onClick={() => onNavigate("feedback-validation")}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-[11px] text-cyan-200"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1B1814] hover:bg-[#231F1A] border border-[#383229] text-[11px] text-[#D8BC88]"
                 >
                   Inspect Validation <ArrowRight className="w-3 h-3" />
                 </button>
@@ -691,7 +691,7 @@ export const InvestigatorFeedbackPage: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate("adaptive-reasoning")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-[11px] font-semibold text-white"
+                    className="cw-btn-success px-3 py-1.5 text-[11px]"
                   >
                     Adaptive Self-Correction <ArrowRight className="w-3 h-3" />
                   </button>
