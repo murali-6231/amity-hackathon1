@@ -24,6 +24,8 @@ export interface TableProps<T> {
   emptyAction?: React.ReactNode;
   maxHeightClass?: string;
   dense?: boolean;
+  /** Render without an outer border/radius so the table sits cleanly inside a parent Panel. */
+  flush?: boolean;
   onRowClick?: (row: T) => void;
   className?: string;
   caption?: string;
@@ -41,17 +43,20 @@ export function DataTableView<T>({
   emptyAction,
   maxHeightClass,
   dense = false,
+  flush = false,
   onRowClick,
   className = "",
   caption,
 }: TableProps<T>) {
-  const cellPad = dense ? "px-3 py-2" : "px-4 py-3";
+  const cellPad = dense ? "px-4 py-2.5" : "px-4 py-3";
 
   if (loading) {
     return (
       <div
         role="status"
-        className={`rounded-panel border border-border bg-surface p-8 text-center text-cw-13 text-ink-secondary flex items-center justify-center gap-2 ${className}`}
+        className={`${
+          flush ? "bg-surface" : "rounded-panel border border-border bg-surface"
+        } p-8 text-center text-cw-13 text-ink-secondary flex items-center justify-center gap-2 ${className}`}
       >
         <Loader2 className="w-4 h-4 animate-spin text-accent" aria-hidden="true" />
         <span>Loading records…</span>
@@ -61,13 +66,26 @@ export function DataTableView<T>({
 
   if (error) {
     return (
-      <InlineAlert tone="contradiction" className={className}>
-        {error}
-      </InlineAlert>
+      <div className={flush ? "p-4" : ""}>
+        <InlineAlert tone="contradiction" className={className}>
+          {error}
+        </InlineAlert>
+      </div>
     );
   }
 
   if (!rows.length) {
+    if (flush) {
+      return (
+        <div className={`px-6 py-8 space-y-2 bg-surface ${className}`}>
+          <div className="space-y-1 max-w-xl">
+            <h3 className="text-cw-14 font-semibold text-ink">{emptyTitle}</h3>
+            <p className="text-cw-13 text-ink-secondary">{emptyMessage}</p>
+          </div>
+          {emptyAction && <div className="pt-1 flex flex-wrap gap-2">{emptyAction}</div>}
+        </div>
+      );
+    }
     return (
       <EmptyState
         title={emptyTitle}
@@ -79,7 +97,11 @@ export function DataTableView<T>({
   }
 
   return (
-    <div className={`rounded-panel border border-border bg-surface overflow-hidden ${className}`}>
+    <div
+      className={`${
+        flush ? "bg-surface" : "rounded-panel border border-border bg-surface overflow-hidden"
+      } ${className}`}
+    >
       <div className={`overflow-x-auto ${maxHeightClass ? `${maxHeightClass} overflow-y-auto` : ""}`}>
         <table className="w-full border-collapse text-cw-13">
           {caption && <caption className="sr-only">{caption}</caption>}

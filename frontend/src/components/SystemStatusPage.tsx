@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { api } from "../api";
+import { formatBadgeLabel, formatStructuredTimestamp } from "../formatters";
 import { explainLearningAlgorithm } from "../navigation";
 import type { AuditLogEntry, HealthInfo, LearningDashboardMetrics, SectionId } from "../types";
 import { Badge, Button, DataTableView, InlineAlert, PageHeader, Panel } from "./ui";
@@ -184,6 +185,7 @@ export const SystemStatusPage: React.FC<Props> = ({
       >
         <DataTableView
           dense
+          flush
           rows={toolRows}
           rowKey={(r) => r.name}
           loading={loading && !health}
@@ -233,6 +235,7 @@ export const SystemStatusPage: React.FC<Props> = ({
       >
         <DataTableView
           dense
+          flush
           rows={logs}
           rowKey={(l) => String(l.log_id)}
           loading={loading && logs.length === 0}
@@ -242,7 +245,7 @@ export const SystemStatusPage: React.FC<Props> = ({
             {
               key: "action",
               header: "Action",
-              render: (l) => <span className="font-mono text-ink">{l.action}</span>,
+              render: (l) => <span className="font-medium text-ink">{formatBadgeLabel(l.action)}</span>,
             },
             {
               key: "scope",
@@ -264,7 +267,7 @@ export const SystemStatusPage: React.FC<Props> = ({
               align: "right",
               render: (l) => (
                 <span className="font-mono text-ink-secondary whitespace-nowrap">
-                  {l.created_at ? new Date(l.created_at).toLocaleString() : "—"}
+                  {formatStructuredTimestamp(l.created_at)}
                 </span>
               ),
             },

@@ -25,7 +25,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EvidenceInspectorModal } from "./components/EvidenceInspectorModal";
 import { SystemStatusPage } from "./components/SystemStatusPage";
 import { WorkspaceOverview } from "./components/WorkspaceOverview";
-import { Button, ConfirmDialog, InlineAlert, ProgressBar, SubNav, type ProgressStep } from "./components/ui";
+import { Button, ConfirmDialog, InlineAlert, PageSubNavContext, ProgressBar, type ProgressStep } from "./components/ui";
 import {
   ALL_NAV_SECTION_IDS,
   GLOBAL_SECTIONS,
@@ -530,10 +530,7 @@ export function App() {
 
       {/* Narrow-screen slide-over sidebar (< 1024 px) */}
       {mobileNavOpen && (
-        <div
-          className="fixed inset-0 z-50 flex lg:hidden"
-          style={{ backgroundColor: "var(--cw-backdrop)" }}
-        >
+        <div className="fixed inset-0 z-50 flex lg:hidden bg-backdrop">
           <div className="h-full shadow-overlay">{sidebarContent}</div>
           <button
             type="button"
@@ -615,15 +612,18 @@ export function App() {
             </InlineAlert>
           )}
 
-          {showSubNav && subNav && (
-            <SubNav
-              ariaLabel={subNav.label}
-              tabs={subNav.tabs}
-              activeId={section}
-              onSelect={navigate}
-            />
-          )}
-
+          <PageSubNavContext.Provider
+            value={
+              showSubNav && subNav
+                ? {
+                    ariaLabel: subNav.label,
+                    tabs: subNav.tabs,
+                    activeId: section,
+                    onSelect: navigate,
+                  }
+                : null
+            }
+          >
           <ErrorBoundary resetKey={`${activeCaseId || "none"}:${section}`}>
             <Suspense
               fallback={
@@ -903,6 +903,7 @@ export function App() {
               )}
             </Suspense>
           </ErrorBoundary>
+          </PageSubNavContext.Provider>
         </main>
       </div>
 

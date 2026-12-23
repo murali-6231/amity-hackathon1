@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
+import { formatStructuredTimestamp } from "../formatters";
 import type { CaseRecord, CaseSummary, SectionId } from "../types";
 import {
   Badge,
@@ -20,17 +21,6 @@ interface Props {
   onOpenDemoCase: () => void;
   onOpenCase: (caseId: string, targetSection?: SectionId) => void;
   onViewAllCases: () => void;
-}
-
-function formatDate(raw: string | null): string {
-  if (!raw) return "—";
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw;
-  return d.toLocaleDateString(undefined, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
 }
 
 const RECENT_LIMIT = 8;
@@ -176,7 +166,7 @@ export const WorkspaceOverview: React.FC<Props> = ({
       align: "right",
       render: (c) => (
         <span className="font-mono text-cw-13 text-ink-secondary whitespace-nowrap">
-          {formatDate(c.updated_at || c.created_at)}
+          {formatStructuredTimestamp(c.updated_at || c.created_at, null, { dateOnly: true })}
         </span>
       ),
     },

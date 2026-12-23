@@ -33,6 +33,7 @@ export default {
           bg: "var(--cw-contradiction-bg)",
           border: "var(--cw-contradiction-border)",
         },
+        backdrop: "var(--cw-backdrop)",
       },
       fontFamily: {
         sans: [
@@ -64,7 +65,7 @@ export default {
         panel: "8px",
       },
       boxShadow: {
-        overlay: "0 8px 24px rgba(23, 32, 46, 0.12), 0 2px 6px rgba(23, 32, 46, 0.06)",
+        overlay: "var(--cw-shadow-overlay)",
       },
       spacing: {
         sidebar: "232px",

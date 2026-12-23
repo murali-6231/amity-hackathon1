@@ -1,4 +1,5 @@
 import React from "react";
+import { formatStructuredTimestamp } from "../../formatters";
 
 export type ProvenanceKind =
   | "automated"
@@ -55,19 +56,6 @@ const RULE_STYLES: Record<ProvenanceKind, { border: string; label: string; label
   },
 };
 
-function formatTimestamp(raw?: string | null): string | null {
-  if (!raw) return null;
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw;
-  return d.toLocaleString(undefined, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /**
  * The signature CaseWeave provenance element.
  * Machine-generated output carries a dashed left rule and the label "Automated".
@@ -83,7 +71,7 @@ export const ProvenanceBlock: React.FC<ProvenanceBlockProps> = ({
   children,
 }) => {
   const cfg = RULE_STYLES[kind];
-  const formattedTime = formatTimestamp(timestamp);
+  const formattedTime = timestamp ? formatStructuredTimestamp(timestamp, null, { includeSeconds: false }) : null;
   const showAttribution = (kind === "confirmed" || kind === "rejected") && (reviewer || formattedTime);
 
   return (

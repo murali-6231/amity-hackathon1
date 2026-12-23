@@ -59,12 +59,14 @@ export const ForensicBarChart: React.FC<{
               </span>
               <span className="text-ink font-medium tabular-nums shrink-0">{formatted}</span>
             </div>
-            <div className="h-2 rounded-sm bg-canvas border border-border overflow-hidden">
-              <div
-                className="h-full"
-                style={{ width: `${pct}%`, backgroundColor: barColor }}
-              />
-            </div>
+            <svg
+              viewBox="0 0 100 8"
+              preserveAspectRatio="none"
+              className="w-full h-2 rounded-sm bg-canvas border border-border overflow-hidden block"
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width={pct} height="8" fill={barColor} />
+            </svg>
           </div>
         );
       })}
@@ -281,11 +283,14 @@ export const ForensicDonutChart: React.FC<{
         {valid.map((item, idx) => (
           <div key={item.label} className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-ink-secondary truncate">
-              <span
-                className="w-2.5 h-2.5 rounded-sm shrink-0"
-                style={{ backgroundColor: item.color || DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length] }}
-                aria-hidden="true"
-              />
+              <svg width="10" height="10" viewBox="0 0 10 10" className="shrink-0" aria-hidden="true">
+                <rect
+                  width="10"
+                  height="10"
+                  rx="2"
+                  fill={item.color || DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length]}
+                />
+              </svg>
               {item.label}
             </span>
             <span className="text-ink font-medium tabular-nums shrink-0">

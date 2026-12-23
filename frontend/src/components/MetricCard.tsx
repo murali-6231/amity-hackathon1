@@ -1,50 +1,46 @@
 import React from "react";
+import { formatBadgeLabel } from "../formatters";
+import { Badge, type BadgeTone } from "./ui/Badge";
 
-export type MetricAccent = "cyan" | "blue" | "teal" | "amber" | "rose" | "violet" | "neutral";
+export type MetricAccent =
+  | "brass"
+  | "success"
+  | "warning"
+  | "danger"
+  | "neutral"
+  | "cyan"
+  | "blue"
+  | "teal"
+  | "amber"
+  | "rose"
+  | "violet";
 
-const ACCENT_STYLES: Record<MetricAccent, { value: string; border: string; iconBg: string; dot: string }> = {
-  cyan: {
-    value: "text-cyan-300",
-    border: "border-[#1f2f47] hover:border-cyan-500/40",
-    iconBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
-    dot: "bg-cyan-400",
-  },
-  blue: {
-    value: "text-blue-300",
-    border: "border-[#1f2f47] hover:border-blue-500/40",
-    iconBg: "bg-blue-500/10 text-blue-300 border-blue-500/20",
-    dot: "bg-blue-400",
-  },
-  teal: {
-    value: "text-teal-300",
-    border: "border-[#1f2f47] hover:border-teal-500/40",
-    iconBg: "bg-teal-500/10 text-teal-300 border-teal-500/20",
-    dot: "bg-teal-400",
-  },
-  amber: {
-    value: "text-amber-300",
-    border: "border-[#1f2f47] hover:border-amber-500/40",
-    iconBg: "bg-amber-500/10 text-amber-300 border-amber-500/20",
-    dot: "bg-amber-400",
-  },
-  rose: {
-    value: "text-rose-300",
-    border: "border-[#1f2f47] hover:border-rose-500/40",
-    iconBg: "bg-rose-500/10 text-rose-300 border-rose-500/20",
-    dot: "bg-rose-400",
-  },
-  violet: {
-    value: "text-violet-300",
-    border: "border-[#1f2f47] hover:border-violet-500/40",
-    iconBg: "bg-violet-500/10 text-violet-300 border-violet-500/20",
-    dot: "bg-violet-400",
-  },
-  neutral: {
-    value: "text-slate-100",
-    border: "border-[#1f2f47] hover:border-[#2d415f]",
-    iconBg: "bg-slate-700/30 text-slate-300 border-slate-600/30",
-    dot: "bg-slate-400",
-  },
+const ACCENT_VALUE_STYLES: Record<MetricAccent, string> = {
+  brass: "text-accent",
+  cyan: "text-accent",
+  blue: "text-accent",
+  success: "text-confirmed",
+  teal: "text-confirmed",
+  warning: "text-review",
+  amber: "text-review",
+  danger: "text-contradiction",
+  rose: "text-contradiction",
+  violet: "text-ink",
+  neutral: "text-ink",
+};
+
+const ACCENT_BADGE_TONES: Record<MetricAccent, BadgeTone> = {
+  brass: "accent",
+  cyan: "accent",
+  blue: "accent",
+  success: "confirmed",
+  teal: "confirmed",
+  warning: "review",
+  amber: "review",
+  danger: "contradiction",
+  rose: "contradiction",
+  violet: "neutral",
+  neutral: "neutral",
 };
 
 export interface MetricCardProps {
@@ -72,49 +68,46 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   loading = false,
   className = "",
 }) => {
-  const st = ACCENT_STYLES[accent];
   const isMissing = value === null || value === undefined || value === "";
+  const rawString = typeof value === "string" ? value : "";
+  const displayValue =
+    typeof value === "string" && value.length > 0 && value.length <= 28
+      ? formatBadgeLabel(value)
+      : value;
+  const valueCls = ACCENT_VALUE_STYLES[accent] || "text-ink";
+
   const body = (
-    <div className="flex flex-col justify-between h-full gap-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400 leading-snug">{label}</div>
-        {Icon && (
-          <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${st.iconBg}`}>
-            <Icon className="w-3.5 h-3.5" />
-          </div>
-        )}
+    <div className="flex flex-col justify-between h-full gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          {Icon && <Icon className="w-3.5 h-3.5 text-ink-secondary shrink-0" aria-hidden="true" />}
+          <span className="text-cw-13 font-medium text-ink-secondary leading-snug">{label}</span>
+        </div>
+        {badge && <Badge tone={ACCENT_BADGE_TONES[accent]}>{formatBadgeLabel(badge)}</Badge>}
       </div>
+
       {loading ? (
-        <div className="h-7 w-20 rounded bg-slate-700/40 animate-pulse" aria-label="Loading metric" />
+        <div className="text-cw-14 text-ink-secondary py-1" aria-label="Loading metric">
+          Loading…
+        </div>
       ) : (
         <div
-          className={`font-bold tracking-tight font-mono ${
+          className={`font-semibold tracking-tight tabular-nums ${
             isMissing
-              ? "text-slate-500 text-lg font-medium"
-              : `${typeof value === "string" && value.length > 13 ? "text-base leading-tight" : "text-2xl"} ${st.value}`
+              ? "text-ink-secondary text-cw-14 font-normal"
+              : `${rawString.length > 14 ? "text-cw-14 leading-snug" : "text-cw-20 leading-tight"} ${valueCls}`
           }`}
         >
-          {isMissing ? emptyLabel : value}
+          {isMissing ? emptyLabel : displayValue}
         </div>
       )}
-      <div className="flex items-center justify-between gap-2 min-h-[16px]">
-        {subtitle ? (
-          <span className="text-[11px] text-slate-400 leading-snug truncate">{subtitle}</span>
-        ) : (
-          <span />
-        )}
-        {badge && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#2d415f] bg-[#090f1a] text-[10px] font-mono text-slate-300 shrink-0">
-            <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
-            {badge}
-          </span>
-        )}
-      </div>
+
+      {subtitle ? <span className="text-cw-13 text-ink-secondary leading-snug">{subtitle}</span> : null}
     </div>
   );
 
-  const cls = `w-full text-left bg-[#101929] border rounded-xl p-4 transition-colors ${st.border} ${
-    onClick ? "cursor-pointer hover:bg-[#142034] focus:outline-none focus:ring-2 focus:ring-cyan-500/40" : ""
+  const cls = `w-full text-left bg-surface border border-border rounded-panel p-4 transition-colors duration-150 ${
+    onClick ? "cursor-pointer hover:bg-canvas hover:border-border-control" : ""
   } ${className}`;
 
   if (onClick) {

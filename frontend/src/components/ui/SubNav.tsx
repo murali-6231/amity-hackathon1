@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { createContext, useContext, useRef } from "react";
 import type { NavSectionId, TabDefinition } from "../../navigation";
 
 export interface SubNavProps {
@@ -7,6 +7,12 @@ export interface SubNavProps {
   activeId: NavSectionId;
   onSelect: (id: NavSectionId) => void;
   className?: string;
+}
+
+export const PageSubNavContext = createContext<Omit<SubNavProps, "className"> | null>(null);
+
+export function usePageSubNav(): Omit<SubNavProps, "className"> | null {
+  return useContext(PageSubNavContext);
 }
 
 export const SubNav: React.FC<SubNavProps> = ({

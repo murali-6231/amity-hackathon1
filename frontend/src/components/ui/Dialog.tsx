@@ -83,8 +83,7 @@ export const Dialog: React.FC<DialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "var(--cw-backdrop)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -152,8 +151,7 @@ export const Drawer: React.FC<DrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end"
-      style={{ backgroundColor: "var(--cw-backdrop)" }}
+      className="fixed inset-0 z-50 flex justify-end bg-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

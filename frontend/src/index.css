@@ -36,8 +36,9 @@
   --cw-contradiction-bg: #FBEFEE;
   --cw-contradiction-border: #DFA9A5;
 
-  /* Backdrop for dialogs and drawers only */
+  /* Backdrop and overlay shadow for dialogs, menus, and drawers only */
   --cw-backdrop: rgba(23, 32, 46, 0.36);
+  --cw-shadow-overlay: 0 8px 24px rgba(23, 32, 46, 0.12), 0 2px 6px rgba(23, 32, 46, 0.06);
 }
 
 @layer base {

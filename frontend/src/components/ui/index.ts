@@ -11,7 +11,7 @@ export { HashValue } from "./HashValue";
 export { EmptyState } from "./EmptyState";
 export { InlineAlert } from "./InlineAlert";
 export { PageHeader } from "./PageHeader";
-export { SubNav } from "./SubNav";
+export { PageSubNavContext, SubNav, usePageSubNav } from "./SubNav";
 export { ProgressBar } from "./ProgressBar";
 export type { ProgressStep } from "./ProgressBar";
 export { ConfirmDialog, Dialog, Drawer } from "./Dialog";

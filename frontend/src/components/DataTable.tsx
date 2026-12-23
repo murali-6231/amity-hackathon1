@@ -20,6 +20,7 @@ export interface DataTableProps<T> {
   emptyMessage?: string;
   maxHeightClass?: string;
   dense?: boolean;
+  flush?: boolean;
   onRowClick?: (row: T) => void;
   className?: string;
 }

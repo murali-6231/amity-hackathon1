@@ -1,4 +1,5 @@
 import React from "react";
+import { formatBadgeLabel } from "../formatters";
 import { Badge, type BadgeTone } from "./ui/Badge";
 
 export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
@@ -18,7 +19,11 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s === "verified" ||
     s === "acquired_or_resolved" ||
     s === "incorporated" ||
-    s === "active"
+    s === "active" ||
+    s === "valid" ||
+    s === "answered" ||
+    s === "addressed" ||
+    s === "promoted"
   ) {
     tone = "confirmed";
   } else if (
@@ -29,7 +34,9 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s === "critical" ||
     s === "rejected" ||
     s === "rejected_distinct" ||
-    s === "rejected_unrelated"
+    s === "rejected_unrelated" ||
+    s === "invalid" ||
+    s === "context_conflict"
   ) {
     tone = "contradiction";
   } else if (
@@ -46,7 +53,10 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s === "accepted_limitation" ||
     s === "conflicting_alias" ||
     s === "unverified_link" ||
-    s === "inferred"
+    s === "inferred" ||
+    s === "abstained" ||
+    s === "ambiguous" ||
+    s === "reduced"
   ) {
     tone = "review";
   } else if (s.includes("quarantin")) {
@@ -57,14 +67,16 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s.includes("process") ||
     s.includes("info") ||
     s === "open" ||
-    s === "direct record"
+    s === "direct record" ||
+    s === "plausible" ||
+    s === "primary_match"
   ) {
     tone = "accent";
   }
 
   return (
     <Badge tone={tone} dashed={dashed}>
-      {status}
+      {formatBadgeLabel(status)}
     </Badge>
   );
 };
