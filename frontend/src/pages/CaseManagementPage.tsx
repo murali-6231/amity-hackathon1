@@ -1,10 +1,22 @@
 import React, { useMemo, useState } from "react";
-import { Archive, ArchiveRestore, Edit3, FilePlus2, FolderKanban, FolderOpen, HardDrive, Lock, Search, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Edit3, Search, Trash2 } from "lucide-react";
 import { api } from "../api";
-import { DataTable } from "../components/DataTable";
 import { WorkspaceBanners } from "../components/InnovationPrimitives";
-import { MetricCard } from "../components/MetricCard";
 import { StatusPill } from "../components/StatusPill";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DataTableView,
+  Dialog,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  Textarea,
+  type TableColumn,
+} from "../components/ui";
+import { formatStructuredTimestamp } from "../formatters";
 import type { CaseRecord, SectionId } from "../types";
 
 interface Props {
@@ -32,6 +44,7 @@ export const CaseManagementPage: React.FC<Props> = ({
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "archived">("all");
   const [kindFilter, setKindFilter] = useState<"all" | "real" | "demo">("all");
   const [editing, setEditing] = useState<CaseRecord | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<CaseRecord | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editRef, setEditRef] = useState("");
   const [editLead, setEditLead] = useState("");
@@ -46,7 +59,14 @@ export const CaseManagementPage: React.FC<Props> = ({
       if (statusFilter !== "all" && c.status !== statusFilter) return false;
       if (kindFilter === "real" && c.is_demo) return false;
       if (kindFilter === "demo" && !c.is_demo) return false;
-      if (q && !`${c.case_id} ${c.title} ${c.case_reference} ${c.description} ${c.lead_investigator}`.toLowerCase().includes(q)) return false;
+      if (
+        q &&
+        !`${c.case_id} ${c.title} ${c.case_reference} ${c.description} ${c.lead_investigator}`
+          .toLowerCase()
+          .includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
   }, [cases, search, statusFilter, kindFilter]);
@@ -79,32 +99,24 @@ export const CaseManagementPage: React.FC<Props> = ({
         description: editDesc.trim(),
       });
       await onRefreshCases();
-      setSuccess(`Updated metadata for ${editing.case_id}. Evidence vault and hashes remain isolated and untouched.`);
+      setSuccess(`Updated details for ${editing.case_id}. Sealed vault files remain untouched.`);
       setEditing(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update investigation metadata.");
+      setError(err instanceof Error ? err.message : "Failed to update case details.");
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleToggleArchive = async (c: CaseRecord) => {
-    const nextStatus = c.status === "active" ? "archived" : "active";
-    if (
-      nextStatus === "archived" &&
-      !window.confirm(
-        `Archive ${c.case_id}? Archived investigations remain readable and isolated, and feedback targeting them is automatically quarantined from policy learning.`
-      )
-    ) {
-      return;
-    }
+  const executeStatusUpdate = async (c: CaseRecord, nextStatus: "active" | "archived") => {
     setBusyId(c.case_id);
     setError(null);
     setSuccess(null);
     try {
       await api.updateCase(c.case_id, { status: nextStatus });
       await onRefreshCases();
-      setSuccess(`${c.case_id} marked as '${nextStatus}'.`);
+      setArchiveTarget(null);
+      setSuccess(`${c.case_id} marked as ${nextStatus}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : `Failed to update status for ${c.case_id}.`);
     } finally {
@@ -112,209 +124,357 @@ export const CaseManagementPage: React.FC<Props> = ({
     }
   };
 
+  const handleToggleArchive = (c: CaseRecord) => {
+    if (c.status === "active") {
+      setArchiveTarget(c);
+    } else {
+      void executeStatusUpdate(c, "active");
+    }
+  };
+
+  const columns: Array<TableColumn<CaseRecord>> = [
+    {
+      key: "name",
+      header: "Investigation",
+      render: (r) => (
+        <div className="max-w-md space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-ink">{r.title}</span>
+            {r.is_demo && <Badge tone="review">Synthetic demo</Badge>}
+          </div>
+          <div className="text-cw-13 text-ink-secondary">
+            <span className="font-mono">{r.case_id}</span>
+            {r.case_reference ? ` · Ref ${r.case_reference}` : ""}
+            {r.lead_investigator ? ` · ${r.lead_investigator}` : ""}
+          </div>
+          {r.description && (
+            <p className="text-cw-13 text-ink-secondary line-clamp-1" title={r.description}>
+              {r.description}
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (r) => <StatusPill status={r.status} />,
+    },
+    {
+      key: "evidence",
+      header: "Files",
+      align: "right",
+      render: (r) => (
+        <div className="tabular-nums">
+          <span className="text-ink font-medium">{r.evidence_count}</span>
+          {r.pending_analysis_count > 0 && (
+            <span className="text-review block text-cw-13">
+              {r.pending_analysis_count} pending
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "events",
+      header: "Events",
+      align: "right",
+      render: (r) => <span className="tabular-nums text-ink-secondary">{r.event_count}</span>,
+    },
+    {
+      key: "findings",
+      header: "Findings",
+      align: "right",
+      render: (r) => <span className="tabular-nums text-ink-secondary">{r.anomaly_count}</span>,
+    },
+    {
+      key: "updated",
+      header: "Updated",
+      align: "right",
+      render: (r) => (
+        <span className="font-mono text-ink-secondary whitespace-nowrap">
+          {formatStructuredTimestamp(r.updated_at || r.created_at, null, { dateOnly: true })}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      render: (r) => (
+        <div className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+          {r.case_id === activeCaseId ? (
+            <Badge tone="accent">Selected</Badge>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onOpenCase(r.case_id, "overview")}
+            >
+              Open
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => openEdit(r)}
+            title="Edit case details"
+            aria-label={`Edit details for ${r.case_id}`}
+            className="px-2"
+          >
+            <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busyId === r.case_id}
+            onClick={() => handleToggleArchive(r)}
+            title={r.status === "active" ? "Archive investigation" : "Reopen investigation"}
+            aria-label={
+              r.status === "active"
+                ? `Archive investigation ${r.case_id}`
+                : `Reopen investigation ${r.case_id}`
+            }
+            className="px-2"
+          >
+            {r.status === "active" ? (
+              <Archive className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onDeleteCase(r.case_id)}
+            title={`Delete ${r.case_id}`}
+            aria-label={`Delete ${r.case_id}`}
+            className="px-2 text-contradiction hover:text-contradiction-hover"
+          >
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-5">
-      <div className="cw-panel p-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1 max-w-2xl">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Command Workspace</div>
-          <h1 className="text-xl font-bold text-slate-100">Case Management</h1>
-          <p className="text-xs text-slate-400">
-            Create, edit metadata, filter, archive, and open isolated local forensic investigations. Each case maintains separate vault storage, hashes, timelines, and feedback context boundaries.
+    <div className="space-y-6">
+      <PageHeader
+        title="Cases"
+        description="Create, edit, archive, or open isolated local investigations stored on this computer."
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={seedingDemo}
+              onClick={() => void onSeedDemo()}
+            >
+              {seedingDemo ? "Opening demo…" : "Open demo case"}
+            </Button>
+            <Button variant="primary" size="sm" onClick={onCreateOpen}>
+              Create investigation
+            </Button>
+          </>
+        }
+      />
+
+      <WorkspaceBanners
+        error={error}
+        success={success}
+        onDismissError={() => setError(null)}
+        onDismissSuccess={() => setSuccess(null)}
+      />
+
+      {cases.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-cw-14 text-ink">
+            <strong className="font-semibold tabular-nums">{cases.length}</strong>{" "}
+            {cases.length === 1 ? "investigation" : "investigations"}
+            <span className="text-ink-secondary">
+              {" · "}
+              <span className="tabular-nums">{activeCount}</span> active,{" "}
+              <span className="tabular-nums">{archivedCount}</span> archived
+              {" · "}
+              <span className="tabular-nums">{totalEvidence}</span> evidence{" "}
+              {totalEvidence === 1 ? "file" : "files"}
+              {pendingTotal > 0 ? (
+                <>
+                  {" ("}
+                  <span className="text-review font-medium tabular-nums">
+                    {pendingTotal} awaiting analysis
+                  </span>
+                  {")"}
+                </>
+              ) : null}
+            </span>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => void onSeedDemo()}
-            disabled={seedingDemo}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-amber-200 disabled:opacity-50"
-          >
-            <FolderOpen className="w-3.5 h-3.5" />
-            {seedingDemo ? "Seeding..." : "Seed Synthetic Demo"}
-          </button>
-          <button
-            type="button"
-            onClick={onCreateOpen}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white"
-          >
-            <FilePlus2 className="w-3.5 h-3.5" />
-            Create New Investigation
-          </button>
-        </div>
-      </div>
+      )}
 
-      <WorkspaceBanners error={error} success={success} onDismissError={() => setError(null)} onDismissSuccess={() => setSuccess(null)} />
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard label="Total Investigations" value={cases.length} accent="cyan" icon={FolderKanban} />
-        <MetricCard label="Active / Archived" value={`${activeCount} / ${archivedCount}`} subtitle="Archived cases block auto-learning" accent="teal" icon={Lock} />
-        <MetricCard label="Total Evidence Items" value={totalEvidence} subtitle="Isolated per case vault" accent="blue" icon={HardDrive} />
-        <MetricCard label="Pending Analysis" value={pendingTotal} subtitle="Files awaiting extraction" accent={pendingTotal > 0 ? "amber" : "neutral"} />
-      </div>
-
-      <div className="cw-panel p-4 space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+      <section className="bg-surface border border-border rounded-panel overflow-hidden">
+        <div className="p-4 border-b border-border flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
-            <input
+            <label htmlFor="cw-cases-search" className="sr-only">
+              Search investigations
+            </label>
+            <Search
+              className="w-4 h-4 text-ink-secondary absolute left-3 top-2.5 pointer-events-none"
+              aria-hidden="true"
+            />
+            <Input
+              id="cw-cases-search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search case ID, title, reference, lead investigator..."
-              className="w-full pl-9 pr-3 py-2 text-xs cw-input-dark"
+              placeholder="Search by case ID, title, reference, or lead investigator…"
+              className="h-9 pl-9 text-cw-13"
             />
           </div>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "archived")} className="px-3 py-2 cw-input-dark">
-            <option value="all">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="archived">Archived Only</option>
-          </select>
-          <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as "all" | "real" | "demo")} className="px-3 py-2 cw-input-dark">
-            <option value="all">All Sources</option>
-            <option value="real">Investigator Cases</option>
-            <option value="demo">Synthetic Demos</option>
-          </select>
+          <div className="w-40">
+            <label htmlFor="cw-cases-status" className="sr-only">
+              Filter by status
+            </label>
+            <Select
+              id="cw-cases-status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "archived")}
+              className="h-9 text-cw-13"
+            >
+              <option value="all">All statuses</option>
+              <option value="active">Active only</option>
+              <option value="archived">Archived only</option>
+            </Select>
+          </div>
+          <div className="w-44">
+            <label htmlFor="cw-cases-kind" className="sr-only">
+              Filter by source
+            </label>
+            <Select
+              id="cw-cases-kind"
+              value={kindFilter}
+              onChange={(e) => setKindFilter(e.target.value as "all" | "real" | "demo")}
+              className="h-9 text-cw-13"
+            >
+              <option value="all">All sources</option>
+              <option value="real">Investigator cases</option>
+              <option value="demo">Synthetic demos</option>
+            </Select>
+          </div>
         </div>
 
-        <DataTable
+        <DataTableView
+          flush
+          caption="Investigations"
           rows={filtered}
           rowKey={(r) => r.case_id}
-          emptyTitle="No matching investigations"
-          emptyMessage="Adjust filters, create a new investigation, or seed the synthetic demo case."
-          columns={[
-            {
-              key: "case_id",
-              header: "Case ID",
-              render: (r) => (
-                <div className="space-y-0.5">
-                  <div className="font-mono text-cyan-300 font-semibold">{r.case_id}</div>
-                  {r.is_demo && (
-                    <span className="inline-block text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35">
-                      Synthetic
-                    </span>
-                  )}
-                </div>
-              ),
-            },
-            {
-              key: "title",
-              header: "Investigation",
-              render: (r) => (
-                <div className="max-w-md space-y-0.5">
-                  <div className="font-semibold text-slate-100">{r.title}</div>
-                  <div className="text-[11px] text-slate-400 line-clamp-2">{r.description || "No description provided."}</div>
-                  <div className="text-[10px] font-mono text-slate-500">
-                    {r.case_reference ? `Ref: ${r.case_reference} · ` : ""}Lead: {r.lead_investigator || "Unassigned"}
-                  </div>
-                </div>
-              ),
-            },
-            { key: "status", header: "Status", render: (r) => <StatusPill status={r.status} /> },
-            {
-              key: "metrics",
-              header: "Evidence / Events / Anomalies",
-              align: "right",
-              render: (r) => (
-                <div className="font-mono text-[11px] space-y-0.5 whitespace-nowrap">
-                  <div className="text-slate-200">
-                    {r.evidence_count} {r.evidence_count === 1 ? "file" : "files"} · {r.event_count} {r.event_count === 1 ? "event" : "events"}
-                  </div>
-                  <div className="text-slate-400">
-                    {r.entity_count} {r.entity_count === 1 ? "entity" : "entities"} · {r.anomaly_count} {r.anomaly_count === 1 ? "anomaly" : "anomalies"}
-                    {r.pending_analysis_count > 0 && <span className="text-amber-300"> ({r.pending_analysis_count} pending)</span>}
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: "actions",
-              header: "Actions",
-              align: "right",
-              render: (r) => (
-                <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <button
-                    type="button"
-                    onClick={() => onOpenCase(r.case_id, "overview")}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                      r.case_id === activeCaseId
-                        ? "bg-teal-500/20 text-teal-200 border border-teal-500/35"
-                        : "bg-cyan-600 hover:bg-cyan-500 text-white"
-                    }`}
-                  >
-                    {r.case_id === activeCaseId ? "Active" : "Open"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(r)}
-                    className="p-1.5 rounded-lg text-slate-300 hover:text-cyan-200 hover:bg-[#162236] border border-transparent hover:border-[#2d415f]"
-                    title="Edit metadata"
-                    aria-label={`Edit metadata for ${r.case_id}`}
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyId === r.case_id}
-                    onClick={() => void handleToggleArchive(r)}
-                    className="p-1.5 rounded-lg text-slate-300 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent hover:border-amber-500/30 disabled:opacity-40"
-                    title={r.status === "active" ? "Archive investigation" : "Reopen investigation"}
-                    aria-label={r.status === "active" ? `Archive investigation ${r.case_id}` : `Reopen investigation ${r.case_id}`}
-                  >
-                    {r.status === "active" ? <Archive className="w-3.5 h-3.5" /> : <ArchiveRestore className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteCase(r.case_id)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15"
-                    title={`Delete ${r.case_id}`}
-                    aria-label={`Delete ${r.case_id}`}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ),
-            },
-          ]}
+          selectedKey={activeCaseId}
+          columns={columns}
+          emptyTitle={cases.length === 0 ? "No investigations created yet" : "No matching cases"}
+          emptyMessage={
+            cases.length === 0
+              ? "Create an investigation or open the synthetic demo case to start examining evidence."
+              : "Clear or adjust the filters above to display all investigations."
+          }
         />
-      </div>
+      </section>
 
-      {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
-          <form onSubmit={handleSaveEdit} className="w-full max-w-lg bg-[#101929] border border-[#2d415f] rounded-2xl shadow-2xl overflow-hidden text-slate-200">
-            <div className="px-5 py-3.5 bg-[#0c1320] border-b border-[#1f2f47] flex items-center justify-between">
-              <div className="text-sm font-semibold text-slate-100">Edit Case Metadata · <span className="font-mono text-cyan-300">{editing.case_id}</span></div>
-              <button type="button" onClick={() => setEditing(null)} className="p-1 rounded hover:bg-[#1f2f47] text-slate-400">
-                <X className="w-4 h-4" />
-              </button>
+      <Dialog
+        open={Boolean(editing)}
+        onClose={() => {
+          if (!busyId) setEditing(null);
+        }}
+        title={
+          editing ? (
+            <>
+              Edit case details · <span className="font-mono">{editing.case_id}</span>
+            </>
+          ) : (
+            "Edit case details"
+          )
+        }
+        titleId="cw-edit-case-title"
+        footer={
+          editing ? (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setEditing(null)}
+                disabled={busyId === editing.case_id}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="cw-edit-case-form"
+                variant="primary"
+                loading={busyId === editing.case_id}
+                disabled={!editTitle.trim()}
+              >
+                Save changes
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        {editing && (
+          <form id="cw-edit-case-form" onSubmit={handleSaveEdit} className="space-y-4">
+            <Field id="cw-edit-title" label="Case name" required>
+              <Input
+                id="cw-edit-title"
+                data-autofocus
+                required
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+              />
+            </Field>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field id="cw-edit-ref" label="Case reference">
+                <Input
+                  id="cw-edit-ref"
+                  value={editRef}
+                  onChange={(e) => setEditRef(e.target.value)}
+                />
+              </Field>
+              <Field id="cw-edit-lead" label="Lead investigator">
+                <Input
+                  id="cw-edit-lead"
+                  value={editLead}
+                  onChange={(e) => setEditLead(e.target.value)}
+                />
+              </Field>
             </div>
-            <div className="p-5 space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-300 mb-1">Case Title *</label>
-                <input required value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="w-full px-3 py-2 cw-input-dark" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Reference</label>
-                  <input value={editRef} onChange={(e) => setEditRef(e.target.value)} className="w-full px-3 py-2 cw-input-dark" />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Lead Investigator</label>
-                  <input value={editLead} onChange={(e) => setEditLead(e.target.value)} className="w-full px-3 py-2 cw-input-dark" />
-                </div>
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-300 mb-1">Description</label>
-                <textarea rows={3} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} className="w-full px-3 py-2 cw-input-dark" />
-              </div>
-            </div>
-            <div className="px-5 py-3 bg-[#0c1320] border-t border-[#1f2f47] flex justify-end gap-2">
-              <button type="button" onClick={() => setEditing(null)} className="px-3.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-[#1f2f47]">Cancel</button>
-              <button type="submit" disabled={busyId === editing.case_id} className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50">
-                {busyId === editing.case_id ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
+            <Field id="cw-edit-desc" label="Notes">
+              <Textarea
+                id="cw-edit-desc"
+                rows={3}
+                value={editDesc}
+                onChange={(e) => setEditDesc(e.target.value)}
+              />
+            </Field>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(archiveTarget)}
+        onClose={() => {
+          if (!busyId) setArchiveTarget(null);
+        }}
+        onConfirm={() => {
+          if (archiveTarget) return executeStatusUpdate(archiveTarget, "archived");
+        }}
+        title="Archive investigation"
+        description={
+          archiveTarget ? (
+            <>
+              Archive <span className="font-mono text-ink">{archiveTarget.case_id}</span>? Archived cases remain readable on this computer and can be reopened at any time.
+            </>
+          ) : null
+        }
+        confirmLabel="Archive investigation"
+        busy={Boolean(archiveTarget && busyId === archiveTarget.case_id)}
+      />
     </div>
   );
 };
