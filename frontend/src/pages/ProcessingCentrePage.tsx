@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, CheckCircle2, Eye, Play, RefreshCw, ShieldAlert, Wrench } from "lucide-react";
+import { Play, RefreshCw } from "lucide-react";
 import { api } from "../api";
-import { DataTable } from "../components/DataTable";
 import { WorkspaceBanners, WorkspaceHeader } from "../components/InnovationPrimitives";
-import { MetricCard } from "../components/MetricCard";
 import { StatusPill, formatBytes } from "../components/StatusPill";
 import { ForensicBarChart, ForensicDonutChart } from "../components/SvgCharts";
+import { Badge, Button, DataTableView, Panel } from "../components/ui";
+import { formatBadgeLabel, formatStructuredTimestamp } from "../formatters";
+import { TOKENS } from "../tokens";
 import type { CaseRecord, EvidenceItem, HealthInfo } from "../types";
 
 interface Props {
@@ -25,7 +26,12 @@ type JobRow = {
   finished_at?: string | null;
 };
 
-export const ProcessingCentrePage: React.FC<Props> = ({ activeCase, evidence, onRefreshCase, onOpenEvidence }) => {
+export const ProcessingCentrePage: React.FC<Props> = ({
+  activeCase,
+  evidence,
+  onRefreshCase,
+  onOpenEvidence,
+}) => {
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,10 +43,7 @@ export const ProcessingCentrePage: React.FC<Props> = ({ activeCase, evidence, on
   const loadAll = useCallback(async () => {
     setError(null);
     try {
-      const [jobList, h] = await Promise.all([
-        api.listJobs(activeCase.case_id),
-        api.getHealth(),
-      ]);
+      const [jobList, h] = await Promise.all([api.listJobs(activeCase.case_id), api.getHealth()]);
       setJobs(jobList);
       setHealth(h);
     } catch (err) {
@@ -72,7 +75,7 @@ export const ProcessingCentrePage: React.FC<Props> = ({ activeCase, evidence, on
     setSuccess(null);
     try {
       await api.analyzePending(activeCase.case_id);
-      setSuccess("Queued analysis for pending uploaded evidence files.");
+      setSuccess("Queued analysis for uploaded files awaiting extraction.");
       await Promise.all([loadAll(), onRefreshCase()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to queue pending analysis.");
@@ -87,10 +90,10 @@ export const ProcessingCentrePage: React.FC<Props> = ({ activeCase, evidence, on
     setSuccess(null);
     try {
       await api.analyzeAll(activeCase.case_id);
-      setSuccess("Queued full case evidence re-analysis on isolated working copies.");
+      setSuccess("Queued re-analysis across working copies; sealed originals remain untouched.");
       await Promise.all([loadAll(), onRefreshCase()]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to trigger re-analysis.");
+      setError(err instanceof Error ? err.message : "Failed to start re-analysis.");
     } finally {
       setBusy(false);
     }
@@ -102,7 +105,7 @@ export const ProcessingCentrePage: React.FC<Props> = ({ activeCase, evidence, on
     setSuccess(null);
     try {
       await api.analyzeSingleEvidence(eid);
-      setSuccess(`Re-analysed ${eid} safely on its working copy; vault original untouched.`);
+      setSuccess(`Re-analysed ${eid} on its working copy.`);
       await Promise.all([loadAll(), onRefreshCase()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : `Failed to re-analyse ${eid}.`);
@@ -120,212 +123,316 @@ export const ProcessingCentrePage: React.FC<Props> = ({ activeCase, evidence, on
   const pendingEvCount = evidence.filter((e) => ["Uploaded", "Identified"].includes(e.status)).length;
   const verifiedBoth = evidence.filter((e) => e.pre_hash_verified && e.post_hash_verified).length;
 
+  const toolRows = Object.entries(health?.optional_tools || {}).map(([name, info]) => ({
+    name,
+    purpose: info.purpose,
+    available: info.available,
+    library_installed: info.library_installed,
+  }));
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <WorkspaceHeader
         activeCase={activeCase}
-        title="Processing Centre"
-        subtitle="Monitor real extraction jobs, progress, hash verification, processing outcomes, and local extractor tool availability."
+        title="Processing"
+        subtitle="Track extraction jobs, SHA-256 pre- and post-analysis checks, and local parser readiness."
         onRefresh={() => void Promise.all([loadAll(), onRefreshCase()])}
         loading={loading}
         rightSlot={
           <>
             {pendingEvCount > 0 && (
-              <button
-                type="button"
-                disabled={busy}
+              <Button
+                variant="primary"
+                size="sm"
+                loading={busy}
                 onClick={() => void handleAnalyzePending()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white disabled:opacity-50"
               >
-                <Play className="w-3.5 h-3.5" />
-                Analyse Pending ({pendingEvCount})
-              </button>
+                {!busy && <Play className="w-3.5 h-3.5" aria-hidden="true" />}
+                Analyse ({pendingEvCount})
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={busy || evidence.length === 0}
+              disabledReason="Upload evidence files first to run extraction."
               onClick={() => void handleAnalyzeAll()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${busy ? "animate-spin" : ""}`} />
-              Re-analyse All
-            </button>
+              <RefreshCw className={`w-3.5 h-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
+              Re-analyse all
+            </Button>
           </>
         }
       />
 
-      <WorkspaceBanners error={error} success={success} onDismissError={() => setError(null)} onDismissSuccess={() => setSuccess(null)} />
+      <WorkspaceBanners
+        error={error}
+        success={success}
+        onDismissError={() => setError(null)}
+        onDismissSuccess={() => setSuccess(null)}
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard label="Active Jobs" value={activeJobs.length} subtitle="Queued or running now" accent={activeJobs.length > 0 ? "cyan" : "neutral"} icon={Activity} />
-        <MetricCard label="Completed Jobs" value={completedJobs} subtitle={`Of ${jobs.length} total recorded job(s)`} accent="teal" icon={CheckCircle2} />
-        <MetricCard label="Failed Jobs" value={failedJobs} subtitle="Check message column for details" accent={failedJobs > 0 ? "rose" : "neutral"} icon={ShieldAlert} />
-        <MetricCard label="Hash Verified (Pre & Post)" value={`${verifiedBoth} / ${evidence.length}`} subtitle="Vault originals verified read-only" accent="blue" />
-      </div>
+      {/* Single summary line replacing 4 identical KPI boxes */}
+      <p className="text-cw-14 text-ink">
+        <strong className="font-semibold tabular-nums">{evidence.length}</strong>{" "}
+        {evidence.length === 1 ? "file" : "files"} in case
+        <span className="text-ink-secondary">
+          {" · "}
+          <span className="tabular-nums font-medium text-ink">{verifiedBoth}</span> verified before and after analysis
+          {" · "}
+          Jobs: <span className="tabular-nums">{activeJobs.length}</span> active,{" "}
+          <span className="tabular-nums">{completedJobs}</span> completed
+          {failedJobs > 0 ? (
+            <>
+              , <span className="text-contradiction font-medium tabular-nums">{failedJobs} failed</span>
+            </>
+          ) : null}
+        </span>
+      </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="cw-panel p-4 space-y-3">
-          <div className="text-xs font-semibold text-slate-100">Evidence Processing Status</div>
-          <ForensicBarChart
-            data={Object.entries(statusCounts).map(([label, value]) => ({
-              label,
-              value,
-              color: label.toLowerCase().includes("success")
-                ? "#14b8a6"
-                : label.toLowerCase().includes("fail") || label.toLowerCase().includes("corrupt")
-                  ? "#fb7185"
-                  : label.toLowerCase().includes("partial")
-                    ? "#f59e0b"
-                    : "#3b82f6",
-            }))}
-            emptyMessage="No evidence uploaded to this case yet."
-          />
+      {evidence.length > 0 && (
+        <div className={`grid grid-cols-1 ${jobs.length > 0 ? "lg:grid-cols-2" : ""} gap-6`}>
+          <Panel title="File extraction outcomes">
+            <ForensicBarChart
+              data={Object.entries(statusCounts).map(([label, value]) => ({
+                label: formatBadgeLabel(label),
+                value,
+                color: label.toLowerCase().includes("success")
+                  ? TOKENS.confirmed
+                  : label.toLowerCase().includes("fail") || label.toLowerCase().includes("corrupt")
+                    ? TOKENS.contradiction
+                    : label.toLowerCase().includes("partial")
+                      ? TOKENS.review
+                      : TOKENS.inkSecondary,
+              }))}
+              emptyMessage="No evidence uploaded to this case yet."
+            />
+          </Panel>
+
+          {jobs.length > 0 && (
+            <Panel title="Job status breakdown">
+              <ForensicDonutChart
+                centerLabel="Jobs"
+                data={[
+                  { label: "Completed", value: completedJobs, color: TOKENS.confirmed },
+                  { label: "Active", value: activeJobs.length, color: TOKENS.accent },
+                  { label: "Failed", value: failedJobs, color: TOKENS.contradiction },
+                ]}
+              />
+            </Panel>
+          )}
         </div>
+      )}
 
-        <div className="cw-panel p-4 space-y-3">
-          <div className="text-xs font-semibold text-slate-100">Job Outcome Distribution</div>
-          <ForensicDonutChart
-            centerLabel="Jobs"
-            data={[
-              { label: "Completed", value: completedJobs, color: "#14b8a6" },
-              { label: "Active (Queued/Running)", value: activeJobs.length, color: "#22d3ee" },
-              { label: "Failed", value: failedJobs, color: "#fb7185" },
-            ]}
-            emptyMessage="No background processing jobs recorded for this case yet."
-          />
-        </div>
-      </div>
-
-      <div className="cw-panel p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Background Processing Jobs ({jobs.length})</h2>
-          {activeJobs.length > 0 && <span className="text-[11px] font-mono text-cyan-300">Auto-refreshing every 1.5s</span>}
-        </div>
-        <DataTable
+      <Panel
+        title={`Per-file extraction status (${evidence.length})`}
+        description="Every file is checked against its sealed SHA-256 checksum before and after parsing."
+        padded={false}
+      >
+        <DataTableView
           dense
-          maxHeightClass="max-h-72"
-          rows={jobs}
-          rowKey={(r) => r.job_id}
-          loading={loading}
-          emptyTitle="No processing jobs recorded"
-          emptyMessage="Upload evidence or trigger analysis to monitor real extraction job progress."
+          flush
+          rows={evidence}
+          rowKey={(r) => r.evidence_id}
+          emptyTitle="No evidence files in this case"
+          emptyMessage="Upload files in Evidence to begin extraction."
           columns={[
-            { key: "job_id", header: "Job ID", render: (r) => <span className="font-mono text-[11px] text-cyan-300">{r.job_id}</span> },
             {
-              key: "evidence_id",
-              header: "Evidence",
-              render: (r) =>
-                r.evidence_id ? (
-                  <button type="button" onClick={() => onOpenEvidence(r.evidence_id!)} className="font-mono text-[11px] text-cyan-200 hover:underline">
-                    {r.evidence_id}
-                  </button>
-                ) : (
-                  <span className="text-slate-500">case batch</span>
-                ),
-            },
-            { key: "status", header: "Status", render: (r) => <StatusPill status={r.status} /> },
-            {
-              key: "progress",
-              header: "Progress",
+              key: "file",
+              header: "File",
               render: (r) => (
-                <div className="w-28 space-y-1">
-                  <div className="text-[10px] font-mono text-slate-300">{r.progress}%</div>
-                  <div className="h-1.5 rounded-full bg-[#090f1a] border border-[#1f2f47] overflow-hidden">
-                    <div className="h-full bg-cyan-400" style={{ width: `${Math.max(0, Math.min(100, r.progress))}%` }} />
+                <div className="space-y-0.5 max-w-[260px]">
+                  <div className="font-medium text-ink truncate" title={r.original_filename}>
+                    {r.original_filename}
+                  </div>
+                  <div className="text-cw-13 text-ink-secondary">
+                    <span className="font-mono">{r.evidence_id}</span> ·{" "}
+                    {r.detected_format.toUpperCase()} · {formatBytes(r.file_size)}
                   </div>
                 </div>
               ),
             },
-            { key: "message", header: "Outcome / Message", render: (r) => <span className="text-[11px] text-slate-300">{r.message}</span> },
             {
-              key: "started",
-              header: "Started",
-              render: (r) => <span className="font-mono text-[10px] text-slate-400 whitespace-nowrap">{r.started_at ? new Date(r.started_at).toLocaleTimeString() : "—"}</span>,
+              key: "status",
+              header: "Status",
+              render: (r) => <StatusPill status={r.status} />,
             },
-          ]}
-        />
-      </div>
-
-      <div className="cw-panel p-4 space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Per-Evidence Extraction Status ({evidence.length})</h2>
-        <DataTable
-          dense
-          rows={evidence}
-          rowKey={(r) => r.evidence_id}
-          emptyTitle="No evidence files in this investigation"
-          emptyMessage="Upload files in the Evidence Vault to start extraction."
-          columns={[
             {
-              key: "file",
-              header: "Evidence File",
+              key: "method",
+              header: "Parser & stage",
               render: (r) => (
-                <div>
-                  <div className="font-medium text-slate-100">{r.original_filename}</div>
-                  <div className="font-mono text-[10px] text-slate-400">{r.evidence_id} · {r.detected_format.toUpperCase()} · {formatBytes(r.file_size)}</div>
+                <div className="space-y-0.5 text-cw-13">
+                  <div className="text-ink">{formatBadgeLabel(r.extraction_method)}</div>
+                  <div className="text-ink-secondary">{r.processing_stage || "—"}</div>
                 </div>
               ),
             },
-            { key: "status", header: "Status", render: (r) => <StatusPill status={r.status} /> },
-            { key: "method", header: "Method / Stage", render: (r) => <span className="font-mono text-[11px] text-slate-300">{r.extraction_method} · {r.processing_stage}</span> },
             {
               key: "hash",
-              header: "Integrity",
-              render: (r) => (
-                <span className={`text-[11px] font-mono ${r.pre_hash_verified && r.post_hash_verified ? "text-teal-300" : "text-amber-300"}`}>
-                  {r.pre_hash_verified && r.post_hash_verified ? "Pre+Post OK" : r.pre_hash_verified || r.post_hash_verified ? "Partial" : "Pending"}
-                </span>
-              ),
+              header: "Checksum verification",
+              render: (r) =>
+                r.pre_hash_verified && r.post_hash_verified ? (
+                  <Badge tone="confirmed">Verified before &amp; after</Badge>
+                ) : r.pre_hash_verified || r.post_hash_verified ? (
+                  <Badge tone="review">Pre-check only</Badge>
+                ) : (
+                  <Badge tone="neutral">Pending</Badge>
+                ),
             },
             {
               key: "actions",
               header: "Actions",
               align: "right",
               render: (r) => (
-                <div className="inline-flex gap-1.5 whitespace-nowrap">
-                  <button type="button" onClick={() => onOpenEvidence(r.evidence_id)} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-[11px] text-slate-200">
-                    <Eye className="w-3 h-3" /> Inspect
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reanalyzingId === r.evidence_id || busy}
-                    onClick={() => void handleReanalyzeOne(r.evidence_id)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-600/80 hover:bg-cyan-500 text-[11px] text-white disabled:opacity-40"
+                <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onOpenEvidence(r.evidence_id)}
                   >
-                    <RefreshCw className={`w-3 h-3 ${reanalyzingId === r.evidence_id ? "animate-spin" : ""}`} /> Run
-                  </button>
+                    Inspect
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={reanalyzingId === r.evidence_id}
+                    disabled={busy}
+                    onClick={() => void handleReanalyzeOne(r.evidence_id)}
+                  >
+                    Re-run
+                  </Button>
                 </div>
               ),
             },
           ]}
         />
-      </div>
+      </Panel>
 
-      {health?.optional_tools && (
-        <div className="cw-panel p-4 space-y-2.5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <Wrench className="w-3.5 h-3.5 text-cyan-400" />
-            Local Extractor Runtime Readiness
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-            {Object.entries(health.optional_tools).map(([name, info]) => (
-              <div key={name} className="p-3 rounded-xl bg-[#0c1320] border border-[#1f2f47] flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-mono text-cyan-300 font-semibold">{name}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">{info.purpose}</div>
+      <Panel
+        title={`Background jobs (${jobs.length})`}
+        actions={
+          activeJobs.length > 0 ? (
+            <Badge tone="accent">Updating every 1.5 s</Badge>
+          ) : undefined
+        }
+        padded={false}
+      >
+        <DataTableView
+          dense
+          flush
+          maxHeightClass="max-h-72"
+          rows={jobs}
+          rowKey={(r) => r.job_id}
+          loading={loading && jobs.length === 0}
+          emptyTitle="No background jobs recorded yet"
+          emptyMessage="Run analysis on uploaded files to record extraction job history here."
+          columns={[
+            {
+              key: "job_id",
+              header: "Job ID",
+              render: (r) => <span className="font-mono text-ink-secondary">{r.job_id}</span>,
+            },
+            {
+              key: "evidence_id",
+              header: "File",
+              render: (r) =>
+                r.evidence_id ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenEvidence(r.evidence_id!)}
+                    className="font-mono text-accent hover:text-accent-hover hover:underline"
+                  >
+                    {r.evidence_id}
+                  </button>
+                ) : (
+                  <span className="text-ink-secondary">Case batch</span>
+                ),
+            },
+            {
+              key: "status",
+              header: "Status",
+              render: (r) => <StatusPill status={r.status} />,
+            },
+            {
+              key: "progress",
+              header: "Progress",
+              render: (r) => (
+                <div className="w-28 space-y-1">
+                  <div className="text-cw-13 text-ink-secondary tabular-nums">{r.progress}%</div>
+                  <svg
+                    viewBox="0 0 100 6"
+                    preserveAspectRatio="none"
+                    className="w-full h-1.5 rounded-sm bg-canvas border border-border overflow-hidden block"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="0"
+                      y="0"
+                      width={Math.max(0, Math.min(100, r.progress))}
+                      height="6"
+                      className="fill-accent"
+                    />
+                  </svg>
                 </div>
-                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
-                  info.available
-                    ? "bg-teal-500/15 text-teal-200 border-teal-500/35"
-                    : info.library_installed
-                      ? "bg-amber-500/15 text-amber-200 border-amber-500/35"
-                      : "bg-slate-800 text-slate-300 border-slate-600/60"
-                }`}>
-                  {info.available ? "Ready" : info.library_installed ? "Weights pending" : "Unavailable"}
+              ),
+            },
+            {
+              key: "message",
+              header: "Message",
+              render: (r) => <span className="text-ink-secondary">{r.message}</span>,
+            },
+            {
+              key: "started",
+              header: "Started",
+              align: "right",
+              render: (r) => (
+                <span className="font-mono text-ink-secondary whitespace-nowrap">
+                  {formatStructuredTimestamp(r.started_at)}
                 </span>
-              </div>
-            ))}
-          </div>
-        </div>
+              ),
+            },
+          ]}
+        />
+      </Panel>
+
+      {toolRows.length > 0 && (
+        <Panel
+          title="Local parser tools"
+          description="Optional binaries installed on this computer for OCR, media probing, and transcription."
+          padded={false}
+        >
+          <DataTableView
+            dense
+            flush
+            rows={toolRows}
+            rowKey={(r) => r.name}
+            columns={[
+              {
+                key: "name",
+                header: "Tool",
+                render: (r) => <span className="font-mono text-ink">{r.name}</span>,
+              },
+              {
+                key: "purpose",
+                header: "Purpose",
+                render: (r) => <span className="text-ink-secondary">{r.purpose}</span>,
+              },
+              {
+                key: "status",
+                header: "Availability",
+                align: "right",
+                render: (r) =>
+                  r.available ? (
+                    <Badge tone="confirmed">Ready</Badge>
+                  ) : r.library_installed ? (
+                    <Badge tone="review">Weights pending</Badge>
+                  ) : (
+                    <Badge tone="neutral">Not installed</Badge>
+                  ),
+              },
+            ]}
+          />
+        </Panel>
       )}
     </div>
   );

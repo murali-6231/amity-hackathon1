@@ -1,8 +1,12 @@
 import React from "react";
+import { formatBadgeLabel } from "../formatters";
+import { Badge, type BadgeTone } from "./ui/Badge";
 
 export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
   const s = (status || "").toLowerCase();
-  let cls = "bg-slate-800/80 text-slate-200 border-slate-600/60";
+  let tone: BadgeTone = "neutral";
+  let dashed = false;
+
   if (
     s.includes("success") ||
     s === "confirmed" ||
@@ -15,9 +19,13 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s === "verified" ||
     s === "acquired_or_resolved" ||
     s === "incorporated" ||
-    s === "active"
+    s === "active" ||
+    s === "valid" ||
+    s === "answered" ||
+    s === "addressed" ||
+    s === "promoted"
   ) {
-    cls = "bg-teal-500/15 text-teal-200 border-teal-500/35";
+    tone = "confirmed";
   } else if (
     s.includes("corrupt") ||
     s.includes("failed") ||
@@ -26,13 +34,16 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s === "critical" ||
     s === "rejected" ||
     s === "rejected_distinct" ||
-    s === "rejected_unrelated"
+    s === "rejected_unrelated" ||
+    s === "invalid" ||
+    s === "context_conflict"
   ) {
-    cls = "bg-rose-500/15 text-rose-200 border-rose-500/35";
+    tone = "contradiction";
   } else if (
     s.includes("partial") ||
     s.includes("requires") ||
     s.includes("medium") ||
+    s.includes("unsupported") ||
     s === "pending" ||
     s === "under_review" ||
     s === "needs_evidence" ||
@@ -42,28 +53,31 @@ export const StatusPill: React.FC<{ status: string }> = ({ status }) => {
     s === "accepted_limitation" ||
     s === "conflicting_alias" ||
     s === "unverified_link" ||
-    s === "inferred"
+    s === "inferred" ||
+    s === "abstained" ||
+    s === "ambiguous" ||
+    s === "reduced"
   ) {
-    cls = "bg-amber-500/15 text-amber-200 border-amber-500/35";
+    tone = "review";
   } else if (s.includes("quarantin")) {
-    cls = "bg-violet-500/15 text-violet-200 border-violet-500/35";
-  } else if (s.includes("unsupported") || s.includes("low")) {
-    cls = "bg-orange-500/15 text-orange-200 border-orange-500/35";
+    tone = "review";
+    dashed = true;
   } else if (
     s.includes("identif") ||
     s.includes("process") ||
     s.includes("info") ||
     s === "open" ||
-    s === "direct record"
+    s === "direct record" ||
+    s === "plausible" ||
+    s === "primary_match"
   ) {
-    cls = "bg-cyan-500/15 text-cyan-200 border-cyan-500/35";
-  } else if (s === "dismissed" || s === "archived") {
-    cls = "bg-slate-700/50 text-slate-300 border-slate-500/40";
+    tone = "accent";
   }
+
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded-full border ${cls}`}>
-      {status}
-    </span>
+    <Badge tone={tone} dashed={dashed}>
+      {formatBadgeLabel(status)}
+    </Badge>
   );
 };
 

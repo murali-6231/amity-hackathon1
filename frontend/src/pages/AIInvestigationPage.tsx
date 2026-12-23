@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, Bot, Search, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import { api } from "../api";
 import {
   AIInterpretationReviewBar,
@@ -8,8 +8,20 @@ import {
   WorkspaceBanners,
   WorkspaceHeader,
 } from "../components/InnovationPrimitives";
-import { MetricCard } from "../components/MetricCard";
+import { StatusPill } from "../components/StatusPill";
 import { ForensicBarChart } from "../components/SvgCharts";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  EmptyState,
+  InlineAlert,
+  Input,
+  Panel,
+  ProvenanceBlock,
+} from "../components/ui";
+import { formatBadgeLabel } from "../formatters";
+import { TOKENS } from "../tokens";
 import type { AssistantQueryResponse, CaseRecord, SearchResponse, SectionId } from "../types";
 
 interface Props {
@@ -26,7 +38,11 @@ const PRESET_QUESTIONS = [
   "Who or what devices appear across multiple sources?",
 ];
 
-export const AIInvestigationPage: React.FC<Props> = ({ activeCase, onOpenEvidence, onNavigate }) => {
+export const AIInvestigationPage: React.FC<Props> = ({
+  activeCase,
+  onOpenEvidence,
+  onNavigate,
+}) => {
   const [question, setQuestion] = useState(PRESET_QUESTIONS[0]);
   const [persistDecision, setPersistDecision] = useState(false);
   const [answer, setAnswer] = useState<AssistantQueryResponse | null>(null);
@@ -57,10 +73,12 @@ export const AIInvestigationPage: React.FC<Props> = ({ activeCase, onOpenEvidenc
       setAnswer(qa);
       setSearchMatches(sr);
       if (qa.approach3_justification?.persisted && qa.approach3_justification.decision_id) {
-        setSuccess(`Persisted Investigation Tools Evidence Selection Decision ${qa.approach3_justification.decision_id}.`);
+        setSuccess(
+          `Saved ranking justification record ${qa.approach3_justification.decision_id}.`
+        );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Local AI investigation query failed.");
+      setError(err instanceof Error ? err.message : "Local AI query failed.");
     } finally {
       setLoading(false);
     }
@@ -69,238 +87,291 @@ export const AIInvestigationPage: React.FC<Props> = ({ activeCase, onOpenEvidenc
   const conf = answer?.confidence_assessment;
   const a3 = answer?.approach3_justification;
   const validCitations = answer?.citations || [];
+  const isAbstained = Boolean(answer && (answer.abstained || conf?.abstained));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <WorkspaceHeader
         activeCase={activeCase}
-        title="AI Investigation"
-        subtitle="Evidence-grounded offline reasoning with citation verification, 4-tier epistemic separation, confidence calibration, and honest abstention. Unverified feedback never influences AI outputs."
+        title="AI investigation"
+        subtitle="Ask questions grounded in this case's extracted records and verify cited source files."
         rightSlot={
-          <button
-            type="button"
-            onClick={() => onNavigate("justification")}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white"
-          >
-            Evidence Justification
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate("justification")}>
+            Open justification
+          </Button>
         }
       />
 
-      <WorkspaceBanners error={error} success={success} onDismissError={() => setError(null)} onDismissSuccess={() => setSuccess(null)} />
+      <WorkspaceBanners
+        error={error}
+        success={success}
+        onDismissError={() => setError(null)}
+        onDismissSuccess={() => setSuccess(null)}
+      />
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="cw-panel p-4 space-y-3">
-        <div className="flex flex-wrap gap-2.5">
-          <div className="relative flex-1 min-w-[260px]">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
-            <input
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask a grounded forensic question about evidence in this case..."
-              className="w-full pl-9 pr-3 py-2 text-xs cw-input-dark"
-            />
+      <section className="bg-surface border border-border rounded-panel p-5 space-y-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative flex-1 min-w-[240px]">
+              <label htmlFor="cw-ai-question" className="sr-only">
+                Question about this case
+              </label>
+              <Search
+                className="w-4 h-4 text-ink-secondary absolute left-3 top-3 pointer-events-none"
+                aria-hidden="true"
+              />
+              <Input
+                id="cw-ai-question"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Ask a question about evidence in this case…"
+                className="pl-9"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={loading}
+              disabled={!question.trim()}
+              disabledReason="Enter a question to query extracted case records."
+            >
+              {loading ? "Checking records…" : "Investigate"}
+            </Button>
           </div>
-          <button
-            type="submit"
-            disabled={loading || !question.trim()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
-          >
-            <Bot className="w-3.5 h-3.5" />
-            {loading ? "Analysing locally..." : "Investigate"}
-          </button>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div className="flex flex-wrap gap-1.5">
+          <Checkbox
+            id="cw-ai-persist-decision"
+            checked={persistDecision}
+            onChange={(e) => setPersistDecision(e.target.checked)}
+            label="Save linked ranking justification record"
+          />
+        </form>
+
+        <div className="pt-3 border-t border-border space-y-2">
+          <div className="text-cw-13 font-medium text-ink-secondary">Suggested questions</div>
+          <div className="flex flex-col items-start gap-1.5">
             {PRESET_QUESTIONS.map((pq) => (
-              <button
+              <Button
                 key={pq}
-                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={loading}
                 onClick={() => {
                   setQuestion(pq);
                   void handleSubmit(undefined, pq);
                 }}
-                className="px-2.5 py-1 rounded-full bg-[#0c1320] border border-[#1f2f47] hover:border-cyan-500/40 text-slate-300 hover:text-cyan-200 transition"
+                className="h-auto py-1.5 whitespace-normal text-left justify-start"
               >
                 {pq}
-              </button>
+              </Button>
             ))}
           </div>
-          <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer shrink-0">
-            <input type="checkbox" checked={persistDecision} onChange={(e) => setPersistDecision(e.target.checked)} />
-            Persist linked Justification Decision
-          </label>
         </div>
-      </form>
+      </section>
 
       {!answer && !loading && (
-        <div className="cw-panel border-dashed border-[#2d415f] p-10 text-center space-y-2">
-          <Sparkles className="w-7 h-7 text-cyan-400 mx-auto" />
-          <div className="text-sm font-semibold text-slate-100">Ready for Evidence-Grounded Investigation</div>
-          <p className="text-xs text-slate-400 max-w-xl mx-auto">
-            Submit a structured inquiry above to inspect cited facts, deterministic findings, AI synthesis, calibrated confidence factors, and abstention status strictly within <b>{activeCase.case_id}</b>.
-          </p>
-        </div>
+        <EmptyState
+          title="Ask a question to inspect cited records"
+          description="Run a question above or pick a suggested question to compare extracted facts, rule-based checks, and cited files."
+        />
       )}
 
       {answer && (
-        <>
-          {/* Summary KPIs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <MetricCard
-              label="Calibrated Confidence"
-              value={conf ? `${(conf.confidence_score * 100).toFixed(1)}%` : null}
-              emptyLabel="Unavailable"
-              subtitle={conf?.stance_label || (answer.abstained ? "Abstained" : "Assessed")}
-              accent={answer.abstained || conf?.abstained ? "rose" : (conf?.confidence_score ?? 0) >= 0.68 ? "teal" : "amber"}
-            />
-            <MetricCard
-              label="Citation Validity"
-              value={answer.citation_validation ? (answer.citation_validation.cited_ids_valid ? "VALID" : "SANITIZED") : null}
-              emptyLabel="Unavailable"
-              subtitle={answer.citation_validation ? `Grounded ratio ${(answer.citation_validation.grounded_claim_ratio * 100).toFixed(0)}%` : "Not assessed"}
-              accent={answer.citation_validation?.cited_ids_valid ? "teal" : answer.citation_validation ? "rose" : "neutral"}
-              icon={answer.citation_validation?.cited_ids_valid ? ShieldCheck : ShieldAlert}
-            />
-            <MetricCard
-              label="Selected / Rejected (A3)"
-              value={a3 ? `${a3.selected_evidence_ids?.length ?? 0} / ${a3.total_rejected_count ?? 0}` : null}
-              emptyLabel="Unavailable"
-              subtitle={a3?.policy_version || "Deterministic"}
-              accent="cyan"
-            />
-            <MetricCard
-              label="Abstention Status"
-              value={answer.abstained || conf?.abstained ? "ABSTAINED" : "ANSWERED"}
-              subtitle={answer.mode}
-              accent={answer.abstained || conf?.abstained ? "amber" : "blue"}
-            />
-          </div>
-
-          {(answer.abstained || conf?.abstained) && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-100 flex items-start gap-2.5">
-              <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <div className="font-semibold">Evidence-Based Abstention Active</div>
-                <p className="text-amber-200/90">
-                  {answer.abstention_reason || conf?.stance_label || "Insufficient evidence supports a reliable conclusion."}
-                </p>
-              </div>
-            </div>
+        <div className="space-y-6">
+          {isAbstained && (
+            <InlineAlert tone="review" title="Abstained — insufficient supporting evidence">
+              {answer.abstention_reason ||
+                conf?.stance_label ||
+                "Extracted records do not provide enough support to answer reliably."}
+            </InlineAlert>
           )}
 
-          {/* Main AI Interpretation + Confidence Factors */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 cw-panel p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <EpistemicBadge value="AI_INTERPRETATION" />
-                  <span className="text-[11px] font-mono text-slate-400">{answer.mode}</span>
+          {/* Clean single-line response summary strip replacing the 4 KPI boxes */}
+          <div className="bg-surface border border-border rounded-panel px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-cw-13">
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusPill status={isAbstained ? "Abstained" : "Answered"} />
+              {answer.citation_validation && (
+                <Badge
+                  tone={answer.citation_validation.cited_ids_valid ? "confirmed" : "contradiction"}
+                >
+                  {answer.citation_validation.cited_ids_valid
+                    ? "Citations verified"
+                    : "Citations adjusted"}{" "}
+                  · {(answer.citation_validation.grounded_claim_ratio * 100).toFixed(0)}% grounded
+                </Badge>
+              )}
+              {conf && (
+                <span className="text-ink-secondary">
+                  Support score:{" "}
+                  <strong className="font-semibold text-ink tabular-nums">
+                    {(conf.confidence_score * 100).toFixed(1)}%
+                  </strong>
+                  {conf.stance_label ? ` (${formatBadgeLabel(conf.stance_label)})` : ""}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-ink-secondary">
+              {a3 && (
+                <span className="tabular-nums">
+                  {a3.selected_evidence_ids?.length ?? 0} files selected,{" "}
+                  {a3.total_rejected_count ?? 0} excluded
+                </span>
+              )}
+              <span>Mode: {formatBadgeLabel(answer.mode)}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div className="lg:col-span-2 bg-surface border border-border rounded-panel p-5 space-y-4">
+              <ProvenanceBlock
+                kind="automated"
+                sourceLabel="Local AI summary (read-only)"
+                meta={
+                  a3?.decision_id ? (
+                    <span className="font-mono text-cw-13 text-ink-secondary">
+                      {a3.decision_id}
+                    </span>
+                  ) : undefined
+                }
+              >
+                <div className="space-y-3 pt-1">
+                  <p className="text-cw-14 text-ink whitespace-pre-wrap leading-relaxed">
+                    {answer.ai_interpretation}
+                  </p>
+
+                  {validCitations.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-cw-13">
+                      <span className="text-ink-secondary">Cited files:</span>
+                      <EvidenceChipList
+                        ids={Array.from(new Set(validCitations.map((c) => c.evidence_id)))}
+                        onOpenEvidence={(eid) => onOpenEvidence(eid)}
+                      />
+                    </div>
+                  )}
+
+                  {a3?.epistemic_note && (
+                    <p className="text-cw-13 text-ink-secondary">{a3.epistemic_note}</p>
+                  )}
                 </div>
-                {a3?.decision_id && (
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-200">
-                    Decision: {a3.decision_id}
-                  </span>
+              </ProvenanceBlock>
+
+              <AIInterpretationReviewBar
+                caseId={activeCase.case_id}
+                targetId={`assistant:${question.slice(0, 48)}`}
+              />
+            </div>
+
+            <Panel title="Support score breakdown">
+              <div className="space-y-4">
+                <ForensicBarChart
+                  data={Object.entries(conf?.factors || {}).map(([k, v]) => ({
+                    label: formatBadgeLabel(k),
+                    value: Math.round(v * 100),
+                    color: k.includes("penalty") ? TOKENS.contradiction : TOKENS.accent,
+                  }))}
+                  unit="%"
+                  emptyMessage="No factor breakdown recorded for this query."
+                />
+                {conf?.uncertainty_reasons && conf.uncertainty_reasons.length > 0 && (
+                  <div className="pt-3 border-t border-border space-y-1.5 text-cw-13">
+                    <div className="font-semibold text-review">Limitations noted</div>
+                    <ul className="list-disc pl-4 space-y-1 text-ink-secondary">
+                      {conf.uncertainty_reasons.map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
-              <div className="p-4 rounded-xl bg-[#090f1a] border border-[#1f2f47] text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
-                {answer.ai_interpretation}
-              </div>
-              {validCitations.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-slate-400">Verified Sources:</span>
-                  <EvidenceChipList
-                    ids={Array.from(new Set(validCitations.map((c) => c.evidence_id)))}
-                    onOpenEvidence={(eid) => onOpenEvidence(eid)}
-                  />
-                </div>
-              )}
-              {a3?.epistemic_note && (
-                <div className="text-[11px] text-slate-400 border-t border-[#1f2f47] pt-2">{a3.epistemic_note}</div>
-              )}
-              <AIInterpretationReviewBar caseId={activeCase.case_id} targetId={`assistant:${question.slice(0, 48)}`} />
-            </div>
+            </Panel>
+          </div>
 
-            <div className="cw-panel p-4 space-y-3">
-              <div className="text-xs font-semibold text-slate-100">Confidence Factor Breakdown</div>
-              <ForensicBarChart
-                data={Object.entries(conf?.factors || {}).map(([k, v]) => ({
-                  label: k.replace(/_/g, " "),
-                  value: Math.round(v * 100),
-                  color: k.includes("penalty") ? "#fb7185" : "#22d3ee",
-                }))}
-                unit="%"
-                emptyMessage="No confidence factor breakdown available."
-              />
-              {conf?.uncertainty_reasons && conf.uncertainty_reasons.length > 0 && (
-                <div className="p-3 rounded-lg bg-[#090f1a] border border-amber-500/30 text-[11px] text-amber-200 space-y-1">
-                  <div className="font-semibold">Uncertainty Notes</div>
-                  <ul className="list-disc pl-4 space-y-0.5">
-                    {conf.uncertainty_reasons.map((r, i) => (
-                      <li key={i}>{r}</li>
+          {/* Grounded source breakdown on a single divided surface (no nested boxes inside boxes) */}
+          <Panel
+            title="Source records behind this response"
+            description="Facts extracted directly from files are kept separate from rule-based checks and unverified hypotheses."
+            padded={false}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border text-cw-13">
+              <div className="p-5 space-y-3">
+                <EpistemicBadge value="EXTRACTED_FACT" />
+                {(answer.directly_extracted_facts || []).length > 0 ? (
+                  <ul className="divide-y divide-border">
+                    {(answer.directly_extracted_facts || []).slice(0, 8).map((f, i) => (
+                      <li key={i} className="py-2 first:pt-0 last:pb-0 text-ink leading-relaxed">
+                        {f}
+                      </li>
                     ))}
                   </ul>
-                </div>
-              )}
-            </div>
-          </div>
+                ) : (
+                  <p className="text-ink-secondary">No extracted facts directly matched.</p>
+                )}
+              </div>
 
-          {/* 4-Tier Epistemic Separation */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="cw-panel p-4 space-y-2">
-              <EpistemicBadge value="EXTRACTED_FACT" />
-              <ul className="space-y-1.5 text-[11px] text-slate-300 max-h-56 overflow-y-auto">
-                {(answer.directly_extracted_facts || []).slice(0, 8).map((f, i) => (
-                  <li key={i} className="p-2 rounded bg-[#090f1a] border border-[#1f2f47]">{f}</li>
-                ))}
-                {!(answer.directly_extracted_facts || []).length && <li className="text-slate-500">None directly matched.</li>}
-              </ul>
-            </div>
+              <div className="p-5 space-y-3">
+                <EpistemicBadge value="DETERMINISTIC_FINDING" />
+                {(answer.deterministic_analytical_findings || []).length > 0 ? (
+                  <ul className="divide-y divide-border">
+                    {(answer.deterministic_analytical_findings || []).slice(0, 8).map((f, i) => (
+                      <li key={i} className="py-2 first:pt-0 last:pb-0 text-ink leading-relaxed">
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-ink-secondary">No linked rule-based findings.</p>
+                )}
+              </div>
 
-            <div className="cw-panel p-4 space-y-2">
-              <EpistemicBadge value="DETERMINISTIC_FINDING" />
-              <ul className="space-y-1.5 text-[11px] text-slate-300 max-h-56 overflow-y-auto">
-                {(answer.deterministic_analytical_findings || []).slice(0, 8).map((f, i) => (
-                  <li key={i} className="p-2 rounded bg-[#090f1a] border border-[#1f2f47]">{f}</li>
-                ))}
-                {!(answer.deterministic_analytical_findings || []).length && <li className="text-slate-500">No linked anomalies.</li>}
-              </ul>
+              <div className="p-5 space-y-3">
+                <EpistemicBadge value="UNVERIFIED_HYPOTHESIS" />
+                {(answer.unverified_hypotheses || []).length > 0 ? (
+                  <ul className="divide-y divide-border">
+                    {(answer.unverified_hypotheses || []).slice(0, 8).map((h, i) => (
+                      <li key={i} className="py-2 first:pt-0 last:pb-0 text-ink leading-relaxed">
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-ink-secondary">No open hypotheses linked.</p>
+                )}
+              </div>
             </div>
-
-            <div className="cw-panel p-4 space-y-2">
-              <EpistemicBadge value="UNVERIFIED_HYPOTHESIS" />
-              <ul className="space-y-1.5 text-[11px] text-slate-300 max-h-56 overflow-y-auto">
-                {(answer.unverified_hypotheses || []).slice(0, 8).map((h, i) => (
-                  <li key={i} className="p-2 rounded bg-[#090f1a] border border-[#1f2f47]">{h}</li>
-                ))}
-                {!(answer.unverified_hypotheses || []).length && <li className="text-slate-500">None linked.</li>}
-              </ul>
-            </div>
-          </div>
+          </Panel>
 
           {searchMatches && searchMatches.file_hits.length > 0 && (
-            <div className="cw-panel p-4 space-y-2.5 text-xs">
-              <div className="font-semibold text-slate-200">Keyword Evidence Hits ({searchMatches.file_hits.length})</div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <Panel
+              title={`Matching file excerpts (${searchMatches.file_hits.length})`}
+              padded={false}
+            >
+              <div className="divide-y divide-border">
                 {searchMatches.file_hits.slice(0, 6).map((m) => (
                   <button
                     key={m.evidence_id}
                     type="button"
-                    onClick={() => onOpenEvidence(m.evidence_id, m.matches[0] ? `line ${m.matches[0].line}` : undefined)}
-                    className="p-3 rounded-xl bg-[#0c1320] border border-[#1f2f47] hover:border-cyan-500/40 text-left space-y-1"
+                    onClick={() =>
+                      onOpenEvidence(
+                        m.evidence_id,
+                        m.matches[0] ? `line ${m.matches[0].line}` : undefined
+                      )
+                    }
+                    className="w-full px-5 py-3.5 hover:bg-canvas text-left space-y-1 transition-colors duration-150"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-cyan-300">{m.evidence_id}</span>
-                      <span className="text-[11px] text-slate-400">{m.filename}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-cw-13">
+                      <span className="font-medium text-ink">{m.filename}</span>
+                      <span className="font-mono text-accent">{m.evidence_id}</span>
                     </div>
-                    <p className="text-[11px] text-slate-300 line-clamp-2">{m.matches[0]?.snippet || m.summary}</p>
+                    <p className="text-cw-13 text-ink-secondary line-clamp-2">
+                      {m.matches[0]?.snippet || m.summary}
+                    </p>
                   </button>
                 ))}
               </div>
-            </div>
+            </Panel>
           )}
-        </>
+        </div>
       )}
     </div>
   );

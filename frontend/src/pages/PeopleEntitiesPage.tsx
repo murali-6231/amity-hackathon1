@@ -1,7 +1,21 @@
-import React, { useEffect, useState } from "react";
-import { Check, GitMerge, X } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Check, Search, X } from "lucide-react";
 import { api } from "../api";
+import { EvidenceChipList, WorkspaceHeader } from "../components/InnovationPrimitives";
 import { StatusPill } from "../components/StatusPill";
+import {
+  Badge,
+  Button,
+  DataTableView,
+  InlineAlert,
+  Input,
+  Panel,
+  ProvenanceBlock,
+  Select,
+  type ProvenanceKind,
+  type TableColumn,
+} from "../components/ui";
+import { formatBadgeLabel } from "../formatters";
 import type { CaseRecord, EntityItem, ResolutionProposal } from "../types";
 
 interface Props {
@@ -9,154 +23,208 @@ interface Props {
   onOpenEvidence: (eid: string) => void;
 }
 
+function proposalProvenance(status: string): ProvenanceKind {
+  const s = (status || "").toLowerCase();
+  if (s === "confirmed_same") return "confirmed";
+  if (s === "rejected_distinct") return "rejected";
+  return "automated_review";
+}
+
 export const PeopleEntitiesPage: React.FC<Props> = ({ activeCase, onOpenEvidence }) => {
   const [entities, setEntities] = useState<EntityItem[]>([]);
   const [proposals, setProposals] = useState<ResolutionProposal[]>([]);
   const [typeFilter, setTypeFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busyProposalId, setBusyProposalId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
-    const res = await api.getEntities(activeCase.case_id, typeFilter);
-    setEntities(res.entities);
-    setProposals(res.resolution_proposals);
-  };
-
-  useEffect(() => {
+  const load = useCallback(async () => {
+    setLoading(true);
     setError(null);
-    load().catch((err) => {
+    try {
+      const res = await api.getEntities(activeCase.case_id, typeFilter);
+      setEntities(res.entities);
+      setProposals(res.resolution_proposals);
+    } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load people and entities.");
-    });
+    } finally {
+      setLoading(false);
+    }
   }, [activeCase.case_id, typeFilter]);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   const handleReview = async (pid: string, decision: "confirmed_same" | "rejected_distinct") => {
+    setBusyProposalId(pid);
     setError(null);
     try {
       await api.reviewProposal(activeCase.case_id, pid, decision);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save entity resolution review.");
+      setError(err instanceof Error ? err.message : "Failed to save entity resolution decision.");
+    } finally {
+      setBusyProposalId(null);
     }
   };
 
-  const filtered = entities.filter((e) => !search.trim() || e.display_label.toLowerCase().includes(search.toLowerCase()));
+  const filtered = entities.filter(
+    (e) => !search.trim() || e.display_label.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const columns: Array<TableColumn<EntityItem>> = [
+    {
+      key: "category",
+      header: "Category",
+      render: (e) => <Badge tone="neutral">{formatBadgeLabel(e.entity_type)}</Badge>,
+    },
+    {
+      key: "label",
+      header: "Name or identifier",
+      render: (e) => <span className="font-medium text-ink">{e.display_label}</span>,
+    },
+    {
+      key: "mentions",
+      header: "Mentions",
+      align: "right",
+      render: (e) => <span className="tabular-nums font-medium text-ink">{e.mention_count}</span>,
+    },
+    {
+      key: "files",
+      header: "Found in files",
+      render: (e) => (
+        <EvidenceChipList ids={e.source_evidence_ids} onOpenEvidence={onOpenEvidence} />
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-100">People and Entities</h1>
-        <p className="text-xs text-slate-400">
-          Names, phone numbers, email addresses, vehicles, devices, and locations extracted from your case files.
-        </p>
-      </div>
+      <WorkspaceHeader
+        activeCase={activeCase}
+        title="People & entities"
+        subtitle="Names, phone numbers, email addresses, vehicles, devices, and locations extracted from case files."
+        onRefresh={() => void load()}
+        loading={loading}
+      />
 
       {error && (
-        <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200">{error}</div>
+        <InlineAlert tone="contradiction" onDismiss={() => setError(null)}>
+          {error}
+        </InlineAlert>
       )}
 
       {proposals.length > 0 && (
-        <div className="bg-amber-950/25 rounded-2xl border border-amber-500/35 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
-            <GitMerge className="w-4 h-4 text-amber-300" />
-            Possible Duplicate Identifiers — Confirm or Reject ({proposals.length})
-          </div>
-          <p className="text-xs text-amber-100/80">
-            Similar names or phone numbers are never merged automatically. Review and decide if these refer to the same person or device.
-          </p>
-          <div className="space-y-2">
+        <Panel
+          title={`Possible duplicate identifiers (${proposals.length})`}
+          description="Similar names or numbers are never merged automatically. Confirm whether each pair refers to the same person or device."
+          padded={false}
+        >
+          <div className="divide-y divide-border">
             {proposals.map((p) => (
-              <div key={p.proposal_id} className="bg-[#0c1320] rounded-xl border border-amber-500/30 p-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-100">{p.entity_a_label}</span>
-                    <span className="text-slate-500">↔</span>
-                    <span className="font-semibold text-slate-100">{p.entity_b_label}</span>
-                    <StatusPill status={p.status} />
+              <div
+                key={p.proposal_id}
+                className="p-4 flex flex-wrap items-start justify-between gap-4"
+              >
+                <ProvenanceBlock
+                  kind={proposalProvenance(p.status)}
+                  sourceLabel="Identifier similarity check"
+                  meta={<StatusPill status={p.status} />}
+                  className="flex-1 min-w-[260px]"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-cw-14">
+                    <span className="font-semibold text-ink">{p.entity_a_label}</span>
+                    <span className="text-ink-secondary">compared with</span>
+                    <span className="font-semibold text-ink">{p.entity_b_label}</span>
                   </div>
-                  <div className="text-slate-400">{p.reason}</div>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={() => handleReview(p.proposal_id, "confirmed_same")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-teal-600 hover:bg-teal-500 text-white"
+                  <p className="text-cw-13 text-ink-secondary mt-0.5">{p.reason}</p>
+                </ProvenanceBlock>
+
+                <div className="flex items-center gap-2 shrink-0 self-center">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={busyProposalId === p.proposal_id}
+                    onClick={() => void handleReview(p.proposal_id, "confirmed_same")}
                   >
-                    <Check className="w-3.5 h-3.5" /> Same
-                  </button>
-                  <button
-                    onClick={() => handleReview(p.proposal_id, "rejected_distinct")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#162236] border border-[#2d415f] hover:bg-[#1e2f4b] text-slate-200"
+                    <Check className="w-3.5 h-3.5 text-confirmed" aria-hidden="true" />
+                    Confirm same
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={busyProposalId === p.proposal_id}
+                    onClick={() => void handleReview(p.proposal_id, "rejected_distinct")}
                   >
-                    <X className="w-3.5 h-3.5" /> Different
-                  </button>
+                    <X className="w-3.5 h-3.5 text-contradiction" aria-hidden="true" />
+                    Keep separate
+                  </Button>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Panel>
       )}
 
-      <div className="flex flex-wrap gap-3 text-xs">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search people, phones, emails, plates..."
-          className="flex-1 min-w-[220px] px-3 py-2 text-xs cw-input-dark"
-        />
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3 py-2 text-xs cw-input-dark"
-        >
-          <option value="all">All Categories</option>
-          <option value="person">People</option>
-          <option value="phone">Phone Numbers</option>
-          <option value="email">Emails</option>
-          <option value="device_id">Devices / IMEI / MAC</option>
-          <option value="vehicle_reg">Vehicle Plates</option>
-          <option value="location">Locations</option>
-          <option value="ip">IP Addresses</option>
-          <option value="url">Web Links</option>
-          <option value="account_id">Account / Badge IDs</option>
-        </select>
-      </div>
+      <section className="bg-surface border border-border rounded-panel overflow-hidden">
+        <div className="p-4 border-b border-border flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[220px]">
+            <label htmlFor="cw-entities-search" className="sr-only">
+              Search extracted identifiers
+            </label>
+            <Search
+              className="w-4 h-4 text-ink-secondary absolute left-3 top-2.5 pointer-events-none"
+              aria-hidden="true"
+            />
+            <Input
+              id="cw-entities-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search people, phones, emails, plates, or locations…"
+              className="h-9 pl-9 text-cw-13"
+            />
+          </div>
+          <div className="w-52">
+            <label htmlFor="cw-entities-category" className="sr-only">
+              Filter by category
+            </label>
+            <Select
+              id="cw-entities-category"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="h-9 text-cw-13"
+            >
+              <option value="all">All categories</option>
+              <option value="person">People</option>
+              <option value="phone">Phone numbers</option>
+              <option value="email">Emails</option>
+              <option value="device_id">Devices / IMEI / MAC</option>
+              <option value="vehicle_reg">Vehicle plates</option>
+              <option value="location">Locations</option>
+              <option value="ip">IP addresses</option>
+              <option value="url">Web links</option>
+              <option value="account_id">Account / badge IDs</option>
+            </Select>
+          </div>
+        </div>
 
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] overflow-hidden">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-[#142034] text-slate-400 uppercase text-[10px] border-b border-[#1f2f47]">
-            <tr>
-              <th className="px-4 py-3">Category</th>
-              <th className="px-4 py-3">Name / Identifier</th>
-              <th className="px-4 py-3">Mentions</th>
-              <th className="px-4 py-3">Found In Files</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#1a273d]">
-            {filtered.map((e) => (
-              <tr key={e.entity_id} className="hover:bg-[#121d30]">
-                <td className="px-4 py-3 font-medium text-cyan-300 capitalize">{e.entity_type.replace("_", " ")}</td>
-                <td className="px-4 py-3 font-semibold text-slate-100">{e.display_label}</td>
-                <td className="px-4 py-3 font-mono text-slate-300">{e.mention_count}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-wrap gap-1">
-                    {e.source_evidence_ids.map((eid) => (
-                      <button
-                        key={eid}
-                        onClick={() => onOpenEvidence(eid)}
-                        className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#090f1a] hover:bg-cyan-500/20 text-cyan-200 border border-[#2d415f]"
-                      >
-                        {eid}
-                      </button>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {filtered.length === 0 && (
-          <div className="p-8 text-center text-xs text-slate-500">No people or entities extracted yet.</div>
-        )}
-      </div>
+        <DataTableView
+          flush
+          caption="Extracted people and entities"
+          columns={columns}
+          rows={filtered}
+          rowKey={(e) => e.entity_id}
+          loading={loading && entities.length === 0}
+          emptyTitle="No people or entities found"
+          emptyMessage={
+            search || typeFilter !== "all"
+              ? "Clear or adjust the filters above to view all extracted identifiers."
+              : "Upload and analyse evidence files to extract people, phone numbers, vehicles, and locations."
+          }
+        />
+      </section>
     </div>
   );
 };

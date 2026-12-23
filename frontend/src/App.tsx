@@ -1,50 +1,39 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
-  AlertOctagon,
   AlertTriangle,
-  BarChart3,
   Bot,
-  BrainCircuit,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
   Clock,
-  Cpu,
   Database,
-  EyeOff,
-  FilePlus2,
   FileText,
-  FlaskConical,
   FolderKanban,
-  FolderOpen,
-  GitBranch,
-  GitFork,
   HardDrive,
   LayoutDashboard,
-  Lock,
+  Loader2,
   Menu,
-  MessageSquareText,
   Network,
-  Play,
-  RefreshCw,
-  Scale,
   ScrollText,
   Search,
   Settings,
-  Shield,
-  ShieldCheck,
-  Sliders,
   Users,
   X,
 } from "lucide-react";
 import { api } from "./api";
+import { CaseweaveMark } from "./components/CaseweaveMark";
 import { CreateCaseModal } from "./components/CreateCaseModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EvidenceInspectorModal } from "./components/EvidenceInspectorModal";
-import { Approach3OverviewCard, LoadingCard } from "./components/InnovationPrimitives";
-import { LearningPerformancePanel } from "./components/LearningPerformancePanel";
-import { SystemToolsDrawer } from "./components/SystemToolsDrawer";
+import { SystemStatusPage } from "./components/SystemStatusPage";
+import { WorkspaceOverview } from "./components/WorkspaceOverview";
+import { Button, ConfirmDialog, InlineAlert, PageSubNavContext, ProgressBar, type ProgressStep } from "./components/ui";
+import {
+  ALL_NAV_SECTION_IDS,
+  GLOBAL_SECTIONS,
+  getParentNavId,
+  getSubNavForSection,
+  type NavSectionId,
+  type ParentNavId,
+} from "./navigation";
 import { OverviewPage } from "./pages/OverviewPage";
 import type { CaseRecord, CaseSummary, EvidenceItem, HealthInfo, SectionId } from "./types";
 
@@ -76,68 +65,34 @@ const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ de
 const SovereignAIPage = lazy(() => import("./pages/SovereignAIPage").then((m) => ({ default: m.SovereignAIPage })));
 const TimelinePage = lazy(() => import("./pages/TimelinePage").then((m) => ({ default: m.TimelinePage })));
 
-type NavItem = { id: SectionId; label: string; icon: React.ComponentType<{ className?: string }>; requiresCase?: boolean };
+interface NavLinkDef {
+  id: ParentNavId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
 
-const COMMAND_SECTIONS: NavItem[] = [
-  { id: "overview", label: "Overview Dashboard", icon: LayoutDashboard, requiresCase: true },
-  { id: "cases", label: "Case Management", icon: FolderKanban },
-  { id: "evidence", label: "Evidence Vault", icon: HardDrive, requiresCase: true },
-  { id: "processing", label: "Processing Centre", icon: Activity, requiresCase: true },
+const TOP_NAV_ITEMS: NavLinkDef[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "cases", label: "Cases", icon: FolderKanban },
 ];
 
-const INVESTIGATION_SECTIONS: NavItem[] = [
-  { id: "ai-investigation", label: "AI Investigation", icon: Bot, requiresCase: true },
-  { id: "anomalies", label: "Anomaly Detection", icon: AlertTriangle, requiresCase: true },
-  { id: "timeline", label: "Timeline", icon: Clock, requiresCase: true },
-  { id: "entities", label: "People & Entities", icon: Users, requiresCase: true },
-  { id: "connections", label: "Connections", icon: Network, requiresCase: true },
-  { id: "search", label: "Search", icon: Search, requiresCase: true },
-  { id: "reports", label: "Reports", icon: FileText, requiresCase: true },
+const CASE_NAV_ITEMS: NavLinkDef[] = [
+  { id: "evidence", label: "Evidence", icon: HardDrive },
+  { id: "processing", label: "Processing", icon: Activity },
+  { id: "timeline", label: "Timeline", icon: Clock },
+  { id: "entities", label: "People", icon: Users },
+  { id: "connections", label: "Connections", icon: Network },
+  { id: "anomalies", label: "Anomalies", icon: AlertTriangle },
+  { id: "ai-investigation", label: "AI investigation", icon: Bot },
+  { id: "search", label: "Search", icon: Search },
+  { id: "reports", label: "Reports", icon: FileText },
 ];
 
-const APPROACH3_SECTIONS: NavItem[] = [
-  { id: "justification", label: "Evidence Justification", icon: ShieldCheck, requiresCase: true },
-  { id: "feedback", label: "Investigator Feedback", icon: MessageSquareText, requiresCase: true },
-  { id: "feedback-validation", label: "Feedback Validation", icon: Scale, requiresCase: true },
-  { id: "disambiguation", label: "Case Disambiguation", icon: GitBranch, requiresCase: true },
-  { id: "adaptive-reasoning", label: "Adaptive Reasoning", icon: RefreshCw, requiresCase: true },
-  { id: "intelligence-dashboard", label: "Intelligence & Learning Dashboard", icon: BrainCircuit },
-  { id: "audit", label: "Audit Trail", icon: ScrollText },
+const BOTTOM_NAV_ITEMS: NavLinkDef[] = [
+  { id: "audit", label: "Audit trail", icon: ScrollText },
+  { id: "datasets", label: "Dataset library", icon: Database },
+  { id: "system-status", label: "System status", icon: Settings },
 ];
-
-const LAB_SECTIONS: NavItem[] = [
-  { id: "hypotheses", label: "Hypothesis Arena", icon: Scale, requiresCase: true },
-  { id: "challenges", label: "Devil's Advocate", icon: AlertOctagon, requiresCase: true },
-  { id: "contradictions", label: "Contradiction Explorer", icon: GitFork, requiresCase: true },
-  { id: "shadow", label: "Evidence Shadow", icon: EyeOff, requiresCase: true },
-  { id: "crashtest", label: "Crash Test Lab", icon: FlaskConical, requiresCase: true },
-  { id: "robustness", label: "Robustness Report", icon: BarChart3, requiresCase: true },
-];
-
-const PLATFORM_SECTIONS: NavItem[] = [
-  { id: "datasets", label: "Dataset Library", icon: Database },
-  { id: "sovereign", label: "Sovereign AI & Bench", icon: Cpu },
-  { id: "learning-admin", label: "Learning & Policy Admin", icon: Sliders },
-  { id: "settings", label: "Settings", icon: Settings },
-];
-
-const ALL_SECTION_IDS: ReadonlySet<string> = new Set([
-  ...COMMAND_SECTIONS,
-  ...INVESTIGATION_SECTIONS,
-  ...APPROACH3_SECTIONS,
-  ...LAB_SECTIONS,
-  ...PLATFORM_SECTIONS,
-].map((s) => s.id));
-
-const GLOBAL_SECTIONS: ReadonlySet<SectionId> = new Set([
-  "cases",
-  "audit",
-  "intelligence-dashboard",
-  "datasets",
-  "sovereign",
-  "learning-admin",
-  "settings",
-]);
 
 function readSessionValue(key: string): string | null {
   try {
@@ -149,17 +104,18 @@ function readSessionValue(key: string): string | null {
 
 export function App() {
   const [cases, setCases] = useState<CaseRecord[]>([]);
+  const [casesLoading, setCasesLoading] = useState(true);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(() => readSessionValue("caseweave_v2_active_case_id"));
-  const [section, setSection] = useState<SectionId>(() => {
+  const [section, setSection] = useState<NavSectionId>(() => {
     const saved = readSessionValue("caseweave_v2_section");
-    return saved && ALL_SECTION_IDS.has(saved) ? (saved as SectionId) : "overview";
+    return saved && ALL_NAV_SECTION_IDS.has(saved) ? (saved as NavSectionId) : "overview";
   });
-  const [labOpen, setLabOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [summary, setSummary] = useState<CaseSummary | null>(null);
   const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [deletingCase, setDeletingCase] = useState(false);
   const [inspectId, setInspectId] = useState<string | null>(null);
   const [inspectLoc, setInspectLoc] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -167,6 +123,7 @@ export function App() {
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [reportNotice, setReportNotice] = useState<string | null>(null);
   const [appError, setAppError] = useState<string | null>(null);
+  const [hasReports, setHasReports] = useState(false);
 
   useEffect(() => {
     try {
@@ -199,9 +156,12 @@ export function App() {
       const list = await api.listCases();
       if (seq !== casesSeqRef.current) return;
       setCases(list);
-      setActiveCaseId((prev) => (prev && list.some((c) => c.case_id === prev) ? prev : list[0]?.case_id ?? null));
+      // Preserve null when no case is saved; clear only if saved case no longer exists.
+      setActiveCaseId((prev) => (prev && list.some((c) => c.case_id === prev) ? prev : null));
     } catch {
       /* retain last known case list on transient error */
+    } finally {
+      if (seq === casesSeqRef.current) setCasesLoading(false);
     }
   }, []);
 
@@ -214,16 +174,19 @@ export function App() {
     if (!targetCaseId) {
       setSummary(null);
       setEvidence([]);
+      setHasReports(false);
       latestEvidenceRef.current = [];
       return [];
     }
-    const [sumRes, evRes] = await Promise.allSettled([
+    const [sumRes, evRes, rptRes] = await Promise.allSettled([
       api.getSummary(targetCaseId),
       api.listEvidence(targetCaseId),
+      api.listReports(targetCaseId),
     ]);
     if (activeCaseIdRef.current !== targetCaseId) return null;
     if (seq !== refreshSeqRef.current) return latestEvidenceRef.current;
     if (sumRes.status === "fulfilled") setSummary(sumRes.value);
+    if (rptRes.status === "fulfilled") setHasReports(rptRes.value.length > 0);
     if (evRes.status === "fulfilled") {
       latestEvidenceRef.current = evRes.value;
       setEvidence(evRes.value);
@@ -233,7 +196,7 @@ export function App() {
   }, [activeCaseId, loadCases]);
 
   useEffect(() => {
-    loadCases();
+    void loadCases();
     api.getHealth().then(setHealth).catch(() => null);
   }, [loadCases]);
 
@@ -241,13 +204,22 @@ export function App() {
     setInspectId(null);
     setInspectLoc(null);
     setAppError(null);
-    refreshActiveCase();
+    void refreshActiveCase();
   }, [refreshActiveCase]);
 
   useEffect(() => {
     setInspectId(null);
     setInspectLoc(null);
   }, [section]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen]);
 
   const activeCase = cases.find((c) => c.case_id === activeCaseId) || null;
   const hasProcessingEvidence = evidence.some((e) => e.status === "Processing");
@@ -314,7 +286,7 @@ export function App() {
       }
     };
 
-    pollCaseJobs();
+    void pollCaseJobs();
     const timer = window.setInterval(pollCaseJobs, 1000);
     return () => {
       cancelled = true;
@@ -322,11 +294,25 @@ export function App() {
     };
   }, [activeCaseId, shouldPollCase]);
 
-  const navigate = (next: SectionId) => {
+  const navigate = (next: NavSectionId) => {
     setSection(next);
     setMobileNavOpen(false);
     setInspectId(null);
     setInspectLoc(null);
+  };
+
+  const navigateSection = (next: SectionId) => navigate(next);
+
+  const handleCaseSwitch = (nextCaseId: string) => {
+    if (!nextCaseId) {
+      setActiveCaseId(null);
+      if (!GLOBAL_SECTIONS.has(section)) {
+        navigate("overview");
+      }
+      return;
+    }
+    setActiveCaseId(nextCaseId);
+    setMobileNavOpen(false);
   };
 
   const handleAnalyzePending = async () => {
@@ -350,6 +336,7 @@ export function App() {
     setAppError(null);
     try {
       const res = await api.generateReport(activeCase.case_id, "pdf");
+      setHasReports(true);
       setReportNotice(
         `Validated PDF report created: ${res.filename}${res.page_count ? ` (${res.page_count} pages)` : ""}.`
       );
@@ -368,249 +355,284 @@ export function App() {
       setActiveCaseId(demo.case_id);
       navigate("overview");
     } catch (err) {
-      setAppError(err instanceof Error ? err.message : "Failed to seed synthetic demo case.");
+      setAppError(err instanceof Error ? err.message : "Failed to open demo case.");
     } finally {
       setSeedingDemo(false);
     }
   };
 
-  const handleDeleteCase = async (cid: string) => {
-    if (!window.confirm(`Delete investigation ${cid} and its local vault files?`)) return;
+  const handleConfirmDeleteCase = async () => {
+    if (!deleteTargetId) return;
+    setDeletingCase(true);
     setAppError(null);
     try {
-      await api.deleteCase(cid);
-      if (activeCaseId === cid) setActiveCaseId(null);
+      await api.deleteCase(deleteTargetId);
+      if (activeCaseId === deleteTargetId) {
+        setActiveCaseId(null);
+        if (!GLOBAL_SECTIONS.has(section)) navigate("overview");
+      }
+      setDeleteTargetId(null);
       await loadCases();
     } catch (err) {
-      setAppError(err instanceof Error ? err.message : `Failed to delete investigation ${cid}.`);
+      setAppError(err instanceof Error ? err.message : `Failed to delete investigation ${deleteTargetId}.`);
+    } finally {
+      setDeletingCase(false);
     }
   };
 
-  const stepDone = {
-    created: Boolean(activeCase),
-    uploaded: Boolean(activeCase && evidence.length > 0),
-    analysed: Boolean(activeCase && evidence.some((e) => !["Uploaded", "Identified", "Processing"].includes(e.status))),
-    findings: Boolean(summary && (summary.counts.events_total > 0 || summary.counts.entities_total > 0)),
-  };
+  const activeParentNav = getParentNavId(section);
+  const subNav = getSubNavForSection(section);
+  const showSubNav = Boolean(subNav && (GLOBAL_SECTIONS.has(section) || activeCase));
 
-  const renderNavButton = (s: NavItem) => {
-    const Icon = s.icon;
-    const active = section === s.id;
-    const disabled = Boolean(s.requiresCase && !activeCase);
+  /* Real in-case progress steps (only rendered when activeCase is truthy). */
+  const uploadedDone = Boolean(activeCase && evidence.length > 0);
+  const analysedDone = Boolean(
+    activeCase && evidence.length > 0 && evidence.every((e) => !["Uploaded", "Identified", "Processing"].includes(e.status))
+  );
+  const findingsDone = Boolean(
+    summary && (summary.counts.events_total > 0 || summary.counts.entities_total > 0)
+  );
+  const progressSteps: ProgressStep[] = activeCase
+    ? [
+        {
+          id: "case",
+          label: "Case",
+          status: "done",
+          onClick: () => navigate("overview"),
+        },
+        {
+          id: "upload",
+          label: "Upload",
+          status: uploadedDone ? "done" : "current",
+          onClick: () => navigate("evidence"),
+        },
+        {
+          id: "analyse",
+          label: "Analyse",
+          status: analysedDone ? "done" : uploadedDone ? "current" : "upcoming",
+          onClick: () => {
+            if (evidence.some((e) => e.status === "Uploaded" || e.status === "Identified")) {
+              void handleAnalyzePending();
+            } else {
+              navigate("processing");
+            }
+          },
+        },
+        {
+          id: "findings",
+          label: "Findings",
+          status: findingsDone ? "done" : analysedDone ? "current" : "upcoming",
+          onClick: () => navigate("anomalies"),
+        },
+        {
+          id: "report",
+          label: "Report",
+          status: hasReports ? "done" : findingsDone ? "current" : "upcoming",
+          onClick: () => navigate("reports"),
+        },
+      ]
+    : [];
+
+  const renderNavLink = (item: NavLinkDef) => {
+    const Icon = item.icon;
+    const active = activeParentNav === item.id;
     return (
       <button
-        key={s.id}
-        data-nav-id={s.id}
-        disabled={disabled}
-        onClick={() => navigate(s.id)}
-        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors border ${
+        key={item.id}
+        type="button"
+        data-nav-id={item.id}
+        aria-current={active ? "page" : undefined}
+        onClick={() => navigate(item.id)}
+        className={`w-full h-8 px-3 rounded-control flex items-center gap-2.5 text-cw-13 text-left transition-colors duration-150 ${
           active
-            ? "bg-cyan-500/15 text-cyan-200 border-cyan-500/35"
-            : "border-transparent text-slate-300 hover:bg-[#162236] hover:text-slate-100 disabled:opacity-35 disabled:hover:bg-transparent"
+            ? "bg-accent-soft text-accent font-semibold"
+            : "text-ink-secondary hover:bg-surface-alt hover:text-ink font-medium"
         }`}
       >
-        <Icon className={`w-4 h-4 shrink-0 ${active ? "text-cyan-300" : "text-slate-400"}`} />
-        <span className="truncate">{s.label}</span>
+        <Icon
+          className={`w-4 h-4 shrink-0 ${active ? "text-accent" : "text-ink-secondary"}`}
+          aria-hidden="true"
+        />
+        <span className="truncate">{item.label}</span>
       </button>
     );
   };
 
   const sidebarContent = (
-    <aside className="w-64 shrink-0 bg-[#0c1320] border-r border-[#1f2f47] text-slate-100 flex flex-col h-full">
-      <div className="px-4 py-3.5 border-b border-[#1f2f47] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
-            <Shield className="w-4 h-4 text-cyan-300" />
-          </div>
-          <div>
-            <div className="text-sm font-bold tracking-wider text-slate-100">CASEWEAVE</div>
-            <div className="text-[10px] text-slate-400 uppercase tracking-wider">Forensic Intelligence v2</div>
-          </div>
-        </div>
+    <aside className="w-sidebar shrink-0 h-full bg-surface border-r border-border flex flex-col">
+      {/* Brand header */}
+      <div className="px-4 h-14 flex items-center justify-between gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => navigate("overview")}
+          className="flex items-center gap-2 rounded-control text-left min-w-0"
+          aria-label="CaseWeave overview"
+        >
+          <CaseweaveMark className="w-6 h-6 shrink-0" />
+          <span className="text-cw-16 font-semibold text-ink tracking-[-0.01em] truncate">
+            CaseWeave
+          </span>
+        </button>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
-          className="lg:hidden p-1 rounded hover:bg-[#162236] text-slate-400"
+          className="lg:hidden p-1.5 rounded-control text-ink-secondary hover:text-ink hover:bg-surface-alt"
           aria-label="Close navigation menu"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="p-3 border-b border-[#1f2f47] space-y-2">
-        <button
-          onClick={() => setCreateOpen(true)}
-          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition-colors"
+      {/* Case switcher */}
+      <div className="px-3 pb-3 border-b border-border shrink-0">
+        <label htmlFor="cw-case-switcher" className="sr-only">
+          Active case
+        </label>
+        <select
+          id="cw-case-switcher"
+          value={activeCaseId || ""}
+          onChange={(e) => handleCaseSwitch(e.target.value)}
+          disabled={cases.length === 0}
+          title={cases.length === 0 ? "No cases created yet" : "Switch active case"}
+          className="w-full h-9 px-2.5 rounded-control border border-border-control bg-surface text-cw-13 text-ink disabled:bg-canvas disabled:text-ink-disabled disabled:cursor-not-allowed truncate"
         >
-          <FilePlus2 className="w-3.5 h-3.5" />
-          Create New Investigation
-        </button>
-
-        {cases.length > 0 && (
-          <select
-            aria-label="Active investigation selector"
-            value={activeCaseId || ""}
-            onChange={(e) => setActiveCaseId(e.target.value || null)}
-            className="w-full px-2.5 py-1.5 text-xs cw-input-dark"
-          >
-            {cases.map((c) => (
-              <option key={c.case_id} value={c.case_id}>
-                {c.case_id}: {c.title}
-              </option>
-            ))}
-          </select>
-        )}
+          <option value="">{cases.length === 0 ? "No cases yet" : "All cases"}</option>
+          {cases.map((c) => (
+            <option key={c.case_id} value={c.case_id}>
+              {c.title}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <nav className="flex-1 p-2.5 space-y-3 overflow-y-auto" aria-label="Primary navigation">
-        <div className="space-y-0.5">
-          <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Command &amp; Evidence
-          </div>
-          {COMMAND_SECTIONS.map(renderNavButton)}
-        </div>
+      {/* Primary navigation — fits comfortably inside 768 px height without cramped scrolling */}
+      <nav aria-label="Primary navigation" className="flex-1 px-3 py-3 space-y-4 overflow-y-auto">
+        <div className="space-y-0.5">{TOP_NAV_ITEMS.map(renderNavLink)}</div>
 
-        <div className="pt-2 border-t border-[#1a273d] space-y-0.5">
-          <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Investigation &amp; Analysis
+        {activeCase && (
+          <div className="space-y-0.5 pt-2 border-t border-border">
+            {CASE_NAV_ITEMS.map(renderNavLink)}
           </div>
-          {INVESTIGATION_SECTIONS.map(renderNavButton)}
-        </div>
-
-        <div className="pt-2 border-t border-[#1a273d] space-y-0.5">
-          <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-400/90">
-            INVESTIGATION TOOLS — INVESTIGATOR INTELLIGENCE
-          </div>
-          {APPROACH3_SECTIONS.map(renderNavButton)}
-        </div>
-
-        <div className="pt-2 border-t border-[#1a273d] space-y-0.5">
-          <button
-            type="button"
-            onClick={() => setLabOpen((v) => !v)}
-            className="w-full px-3 pb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300"
-          >
-            <span>Forensic Lab (Approach 2)</span>
-            {labOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-          </button>
-          {labOpen && LAB_SECTIONS.map(renderNavButton)}
-        </div>
-
-        <div className="pt-2 border-t border-[#1a273d] space-y-0.5">
-          <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Platform
-          </div>
-          {PLATFORM_SECTIONS.map(renderNavButton)}
-        </div>
+        )}
       </nav>
 
-      <div className="p-3 border-t border-[#1f2f47] space-y-2">
-        <button
-          onClick={() => setToolsOpen(true)}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-xs text-slate-200"
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <Settings className="w-3.5 h-3.5 text-slate-400" />
-            System Status &amp; Audit
-          </span>
-          <Lock className="w-3.5 h-3.5 text-teal-300" />
-        </button>
-        <div className="text-[10px] text-slate-500 px-1 font-mono">
-          Local-only · 127.0.0.1:3001 / 8001
-        </div>
+      {/* Bottom global destinations */}
+      <div className="px-3 py-3 border-t border-border space-y-0.5 shrink-0">
+        {BOTTOM_NAV_ITEMS.map(renderNavLink)}
       </div>
     </aside>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#080c13] text-slate-200">
-      {/* Desktop sidebar */}
+    <div className="min-h-screen flex bg-canvas text-ink">
+      {/* Desktop docked sidebar (>= 1024 px) */}
       <div className="hidden lg:block shrink-0 h-screen sticky top-0">{sidebarContent}</div>
 
-      {/* Mobile slide-over sidebar */}
+      {/* Narrow-screen slide-over sidebar (< 1024 px) */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden bg-black/65 backdrop-blur-xs">
-          <div className="h-full">{sidebarContent}</div>
-          <div className="flex-1" onClick={() => setMobileNavOpen(false)} />
+        <div className="fixed inset-0 z-50 flex lg:hidden bg-backdrop">
+          <div className="h-full shadow-overlay">{sidebarContent}</div>
+          <button
+            type="button"
+            aria-label="Close navigation overlay"
+            className="flex-1 cursor-default"
+            onClick={() => setMobileNavOpen(false)}
+          />
         </div>
       )}
 
-      {/* Main workspace */}
+      {/* Main content area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 bg-[#0c1320]/95 backdrop-blur border-b border-[#1f2f47] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg bg-[#162236] border border-[#2d415f] text-slate-200"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
+        {/* Top bar: mobile menu always (<1024px); progress bar + actions ONLY inside an active case */}
+        <header
+          className={`sticky top-0 z-20 bg-surface border-b border-border flex-col ${
+            activeCase ? "flex" : "flex lg:hidden"
+          }`}
+        >
+          <div className="px-4 md:px-6 lg:px-8 min-h-14 py-2 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-control border border-border-control bg-surface text-ink hover:bg-canvas shrink-0"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-4 h-4" aria-hidden="true" />
+              </button>
 
-            <div className="hidden sm:flex flex-wrap items-center gap-1.5 text-[11px]">
-              {[
-                { label: "1. Case", done: stepDone.created, onClick: () => setCreateOpen(true) },
-                { label: "2. Upload", done: stepDone.uploaded, onClick: () => activeCase && navigate("evidence") },
-                { label: "3. Analyse", done: stepDone.analysed, onClick: () => activeCase && (evidence.some((e) => e.status === "Identified") ? handleAnalyzePending() : navigate("evidence")) },
-                { label: "4. Findings", done: stepDone.findings, onClick: () => activeCase && navigate("timeline") },
-                { label: "5. Report", done: false, onClick: () => activeCase && navigate("reports") },
-              ].map((st, idx) => (
-                <React.Fragment key={st.label}>
-                  <button
-                    onClick={st.onClick}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium border transition ${
-                      st.done
-                        ? "bg-teal-500/15 text-teal-200 border-teal-500/35"
-                        : "bg-[#162236] text-slate-300 border-[#2d415f] hover:border-cyan-500/40 hover:text-cyan-200"
-                    }`}
-                  >
-                    {st.done && <CheckCircle2 className="w-3 h-3 text-teal-300" />}
-                    {st.label}
-                  </button>
-                  {idx < 4 && <span className="text-slate-600">→</span>}
-                </React.Fragment>
-              ))}
+              <span className="lg:hidden text-cw-14 font-semibold text-ink truncate">
+                {activeCase ? activeCase.title : "CaseWeave"}
+              </span>
+
+              {activeCase && (
+                <div className="hidden lg:block">
+                  <ProgressBar steps={progressSteps} />
+                </div>
+              )}
             </div>
+
+            {activeCase && (
+              <div className="flex items-center gap-2 shrink-0">
+                {activeCase.pending_analysis_count > 0 && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    loading={analyzing || hasProcessingEvidence}
+                    onClick={() => void handleAnalyzePending()}
+                  >
+                    {analyzing || hasProcessingEvidence ? "Analysing…" : "Analyse evidence"}
+                  </Button>
+                )}
+                <Button variant="secondary" size="sm" onClick={() => void handleGenerateReportAndOpen()}>
+                  Generate report
+                </Button>
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            {activeCase && activeCase.pending_analysis_count > 0 && (
-              <button
-                onClick={handleAnalyzePending}
-                disabled={analyzing || hasProcessingEvidence}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white disabled:opacity-50"
-              >
-                <Play className="w-3.5 h-3.5" />
-                {analyzing || hasProcessingEvidence ? "Analysing..." : "Analyse Evidence"}
-              </button>
-            )}
-            {activeCase && (
-              <button
-                onClick={handleGenerateReportAndOpen}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-slate-100"
-              >
-                Generate Report
-              </button>
-            )}
-          </div>
+          {activeCase && (
+            <div className="lg:hidden px-4 md:px-6 py-2 border-t border-border bg-canvas">
+              <ProgressBar steps={progressSteps} />
+            </div>
+          )}
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-4">
+        <main className="flex-1 px-4 md:px-6 lg:px-8 py-6 lg:py-8 w-full max-w-[1360px] space-y-6">
           {health?.database_mode === "staging" && (
-            <div className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200">
-              <b className="font-mono">STAGING DATABASE ACTIVE</b> (<code>{health.database_filename || "caseweave_v2_staging.db"}</code>) — isolated from production database and models junction. Original vault files remain untouched.
-            </div>
-          )}
-          {appError && (
-            <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
-              <span>{appError}</span>
-              <button onClick={() => setAppError(null)} className="underline text-[11px] shrink-0">Dismiss</button>
-            </div>
+            <InlineAlert tone="review">
+              Staging database active (
+              <span className="font-mono">{health.database_filename || "staging"}</span>
+              ). Production data is untouched.
+            </InlineAlert>
           )}
 
+          {appError && (
+            <InlineAlert tone="contradiction" onDismiss={() => setAppError(null)}>
+              {appError}
+            </InlineAlert>
+          )}
+
+          <PageSubNavContext.Provider
+            value={
+              showSubNav && subNav
+                ? {
+                    ariaLabel: subNav.label,
+                    tabs: subNav.tabs,
+                    activeId: section,
+                    onSelect: navigate,
+                  }
+                : null
+            }
+          >
           <ErrorBoundary resetKey={`${activeCaseId || "none"}:${section}`}>
-            <Suspense fallback={<LoadingCard message="Loading workspace..." />}>
+            <Suspense
+              fallback={
+                <div role="status" className="py-12 flex items-center gap-2 text-cw-13 text-ink-secondary">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" aria-hidden="true" />
+                  <span>Loading view…</span>
+                </div>
+              }
+            >
               {section === "cases" ? (
                 <CaseManagementPage
                   cases={cases}
@@ -621,18 +643,24 @@ export function App() {
                   }}
                   onCreateOpen={() => setCreateOpen(true)}
                   onRefreshCases={loadCases}
-                  onDeleteCase={handleDeleteCase}
+                  onDeleteCase={(cid) => setDeleteTargetId(cid)}
                   onSeedDemo={handleSeedDemo}
                   seedingDemo={seedingDemo}
                 />
               ) : section === "audit" ? (
                 <AuditTrailPage activeCaseId={activeCaseId} cases={cases} />
-              ) : section === "intelligence-dashboard" ? (
-                <IntelligenceDashboardPage activeCase={activeCase} onNavigate={navigate} />
-              ) : section === "settings" ? (
-                <SettingsPage onHealthUpdated={setHealth} />
               ) : section === "datasets" ? (
                 <DatasetsPage />
+              ) : section === "system-status" ? (
+                <SystemStatusPage
+                  activeCaseId={activeCaseId}
+                  onNavigate={navigateSection}
+                  onHealthUpdated={setHealth}
+                />
+              ) : section === "settings" ? (
+                <SettingsPage onHealthUpdated={setHealth} />
+              ) : section === "intelligence-dashboard" ? (
+                <IntelligenceDashboardPage activeCase={activeCase} onNavigate={navigateSection} />
               ) : section === "learning-admin" ? (
                 <LearningAdminPage />
               ) : section === "sovereign" ? (
@@ -644,46 +672,26 @@ export function App() {
                     navigate("overview");
                   }}
                   onOpenCase={(cid) => {
-                    loadCases().then(() => {
+                    void loadCases().then(() => {
                       setActiveCaseId(cid);
                       navigate("overview");
                     });
                   }}
                 />
-              ) : !activeCase && !GLOBAL_SECTIONS.has(section) ? (
-                <div className="max-w-5xl mx-auto mt-4 space-y-5">
-                  <div className="cw-panel p-8 text-center space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center mx-auto">
-                      <Shield className="w-6 h-6 text-cyan-300" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-slate-100">CASEWEAVE v2 Forensic Intelligence</h1>
-                    <p className="text-sm text-slate-400 max-w-xl mx-auto">
-                      Organise, verify, and analyse digital evidence — chats, call logs, GPS files, documents, photos, audio, video, emails, archives, and databases — completely offline with investigator-guided self-correction.
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                      <button
-                        onClick={() => setCreateOpen(true)}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-cyan-600 hover:bg-cyan-500 text-white"
-                      >
-                        <FilePlus2 className="w-4 h-4" />
-                        Create New Investigation
-                      </button>
-                      <button
-                        onClick={handleSeedDemo}
-                        disabled={seedingDemo}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-[#162236] hover:bg-[#1e2f4b] text-amber-200 border border-[#2d415f]"
-                      >
-                        <FolderOpen className="w-4 h-4" />
-                        {seedingDemo ? "Loading Demo..." : "Try Synthetic Demo Case"}
-                      </button>
-                    </div>
-                  </div>
-
-                  <Approach3OverviewCard activeCaseId={null} onNavigate={navigate} />
-
-                  <LearningPerformancePanel activeCaseId={null} onNavigate={navigate} />
-                </div>
-              ) : activeCase ? (
+              ) : !activeCase ? (
+                <WorkspaceOverview
+                  cases={cases}
+                  casesLoading={casesLoading}
+                  seedingDemo={seedingDemo}
+                  onCreateInvestigation={() => setCreateOpen(true)}
+                  onOpenDemoCase={() => void handleSeedDemo()}
+                  onOpenCase={(cid, targetSec = "overview") => {
+                    setActiveCaseId(cid);
+                    navigate(targetSec);
+                  }}
+                  onViewAllCases={() => navigate("cases")}
+                />
+              ) : (
                 <>
                   {section === "overview" && (
                     <OverviewPage
@@ -691,8 +699,11 @@ export function App() {
                       summary={summary}
                       analyzing={analyzing}
                       onAnalyze={handleAnalyzePending}
-                      onNavigate={navigate}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onNavigate={navigateSection}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                       onGenerateReport={handleGenerateReportAndOpen}
                     />
                   )}
@@ -701,7 +712,10 @@ export function App() {
                       activeCase={activeCase}
                       evidence={evidence}
                       onRefresh={refreshActiveCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "processing" && (
@@ -709,53 +723,77 @@ export function App() {
                       activeCase={activeCase}
                       evidence={evidence}
                       onRefreshCase={refreshActiveCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "ai-investigation" && (
                     <AIInvestigationPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid, loc) => { setInspectId(eid); setInspectLoc(loc || null); }}
-                      onNavigate={navigate}
+                      onOpenEvidence={(eid, loc) => {
+                        setInspectId(eid);
+                        setInspectLoc(loc || null);
+                      }}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "timeline" && (
                     <TimelinePage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid, loc) => { setInspectId(eid); setInspectLoc(loc || null); }}
+                      onOpenEvidence={(eid, loc) => {
+                        setInspectId(eid);
+                        setInspectLoc(loc || null);
+                      }}
                     />
                   )}
                   {section === "entities" && (
                     <PeopleEntitiesPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "connections" && (
                     <ConnectionsPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "anomalies" && (
                     <AnomaliesPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                       onUpdated={refreshActiveCase}
                     />
                   )}
                   {section === "search" && (
                     <SearchPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid, loc) => { setInspectId(eid); setInspectLoc(loc || null); }}
+                      onOpenEvidence={(eid, loc) => {
+                        setInspectId(eid);
+                        setInspectLoc(loc || null);
+                      }}
                       onOpenJustification={() => navigate("justification")}
                     />
                   )}
                   {section === "justification" && (
                     <EvidenceJustificationPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid, loc) => { setInspectId(eid); setInspectLoc(loc || null); }}
-                      onNavigate={navigate}
+                      onOpenEvidence={(eid, loc) => {
+                        setInspectId(eid);
+                        setInspectLoc(loc || null);
+                      }}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "feedback" && (
@@ -763,16 +801,22 @@ export function App() {
                       activeCase={activeCase}
                       allCases={cases}
                       evidence={evidence}
-                      onOpenEvidence={(eid, loc) => { setInspectId(eid); setInspectLoc(loc || null); }}
-                      onNavigate={navigate}
+                      onOpenEvidence={(eid, loc) => {
+                        setInspectId(eid);
+                        setInspectLoc(loc || null);
+                      }}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "feedback-validation" && (
                     <FeedbackValidationPage
                       activeCase={activeCase}
                       allCases={cases}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
-                      onNavigate={navigate}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "disambiguation" && (
@@ -780,14 +824,17 @@ export function App() {
                       activeCase={activeCase}
                       allCases={cases}
                       onSwitchActiveCase={(cid) => setActiveCaseId(cid)}
-                      onNavigate={navigate}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "adaptive-reasoning" && (
                     <AdaptiveReasoningPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
-                      onNavigate={navigate}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "reports" && (
@@ -795,49 +842,68 @@ export function App() {
                       activeCase={activeCase}
                       initialNotice={reportNotice}
                       onClearNotice={() => setReportNotice(null)}
-                      onNavigate={navigate}
+                      onNavigate={navigateSection}
                     />
                   )}
                   {section === "hypotheses" && (
                     <HypothesisArenaPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "challenges" && (
                     <DevilsAdvocatePage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "contradictions" && (
                     <ContradictionsPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "shadow" && (
                     <EvidenceShadowPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "crashtest" && (
                     <CrashTestPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                   {section === "robustness" && (
                     <RobustnessPage
                       activeCase={activeCase}
-                      onOpenEvidence={(eid) => { setInspectId(eid); setInspectLoc(null); }}
+                      onOpenEvidence={(eid) => {
+                        setInspectId(eid);
+                        setInspectLoc(null);
+                      }}
                     />
                   )}
                 </>
-              ) : null}
+              )}
             </Suspense>
           </ErrorBoundary>
+          </PageSubNavContext.Provider>
         </main>
       </div>
 
@@ -845,20 +911,38 @@ export function App() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreated={(created) => {
-          loadCases().then(() => {
+          void loadCases().then(() => {
             setActiveCaseId(created.case_id);
             navigate("evidence");
           });
         }}
       />
 
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        onClose={() => {
+          if (!deletingCase) setDeleteTargetId(null);
+        }}
+        onConfirm={handleConfirmDeleteCase}
+        title="Delete investigation"
+        description={
+          <>
+            Delete <span className="font-mono text-ink">{deleteTargetId}</span> and its local vault files? This action cannot be undone.
+          </>
+        }
+        confirmLabel="Delete investigation"
+        danger
+        busy={deletingCase}
+      />
+
       <EvidenceInspectorModal
         evidenceId={inspectId}
         highlightLocation={inspectLoc}
-        onClose={() => { setInspectId(null); setInspectLoc(null); }}
+        onClose={() => {
+          setInspectId(null);
+          setInspectLoc(null);
+        }}
       />
-
-      <SystemToolsDrawer open={toolsOpen} caseId={activeCaseId} onClose={() => setToolsOpen(false)} />
     </div>
   );
 }

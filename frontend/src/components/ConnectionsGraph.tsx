@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
+import { TOKENS } from "../tokens";
 import type { GraphPayload } from "../types";
 
 export type GraphLayoutMode = "cose" | "concentric" | "circle" | "breadthfirst";
@@ -12,19 +13,20 @@ interface ConnectionsGraphProps {
   cyRefOut?: React.MutableRefObject<cytoscape.Core | null>;
 }
 
+/* Light forensic evidence-desk node palette using TOKENS + distinct shapes so meaning never relies on colour alone. */
 export const NODE_STYLE_META: Record<string, { color: string; label: string; shape: string }> = {
-  person: { color: "#2563EB", label: "Person", shape: "ellipse" },
-  organization: { color: "#0F766E", label: "Organisation", shape: "hexagon" },
-  phone: { color: "#0891B2", label: "Phone", shape: "ellipse" },
-  email: { color: "#7C3AED", label: "Email", shape: "round-rectangle" },
-  device_id: { color: "#4F46E5", label: "Device / IMEI / MAC", shape: "round-rectangle" },
-  account_id: { color: "#0284C7", label: "Account / Badge ID", shape: "tag" },
-  username: { color: "#9333EA", label: "Handle / Username", shape: "tag" },
-  location: { color: "#059669", label: "Location / Tower", shape: "diamond" },
-  vehicle_reg: { color: "#D97706", label: "Vehicle", shape: "triangle" },
-  ip: { color: "#DB2777", label: "IP Address", shape: "rectangle" },
-  url: { color: "#0D9488", label: "URL", shape: "rectangle" },
-  evidence: { color: "#475569", label: "Source File", shape: "round-rectangle" },
+  person: { color: TOKENS.accent, label: "Person", shape: "ellipse" },
+  organization: { color: TOKENS.confirmed, label: "Organisation", shape: "hexagon" },
+  phone: { color: TOKENS.review, label: "Phone", shape: "ellipse" },
+  email: { color: TOKENS.inkSecondary, label: "Email", shape: "round-rectangle" },
+  device_id: { color: TOKENS.ink, label: "Device / IMEI / MAC", shape: "round-rectangle" },
+  account_id: { color: TOKENS.accentHover, label: "Account / Badge ID", shape: "tag" },
+  username: { color: TOKENS.inkSecondary, label: "Handle / Username", shape: "tag" },
+  location: { color: TOKENS.confirmed, label: "Location / Tower", shape: "diamond" },
+  vehicle_reg: { color: TOKENS.contradiction, label: "Vehicle", shape: "triangle" },
+  ip: { color: TOKENS.contradiction, label: "IP address", shape: "rectangle" },
+  url: { color: TOKENS.borderControl, label: "URL", shape: "rectangle" },
+  evidence: { color: TOKENS.inkSecondary, label: "Source file", shape: "round-rectangle" },
 };
 
 function buildLayoutOptions(mode: GraphLayoutMode, nodeCount: number): cytoscape.LayoutOptions {
@@ -112,7 +114,7 @@ export const ConnectionsGraph: React.FC<ConnectionsGraphProps> = ({
           const nt = String(n.data.node_type || "evidence");
           const meta = NODE_STYLE_META[nt] || NODE_STYLE_META.evidence;
           const deg = Number(n.data.degree || 1);
-          const sz = Math.min(54, Math.max(28, 26 + deg * 2.6));
+          const sz = Math.min(52, Math.max(26, 24 + deg * 2.4));
           return {
             group: "nodes" as const,
             data: { ...n.data, color: meta.color, shape: meta.shape, nodeSize: sz },
@@ -127,50 +129,57 @@ export const ConnectionsGraph: React.FC<ConnectionsGraphProps> = ({
             "background-color": "data(color)",
             shape: "data(shape)" as unknown as "ellipse",
             label: "data(short_label)",
-            color: "#E2E8F0",
-            "font-size": "10.5px",
-            "font-weight": 600,
+            color: TOKENS.ink,
+            "font-family": TOKENS.fontSans,
+            "font-size": "11px",
+            "font-weight": 500,
             "text-valign": "bottom",
             "text-margin-y": 6,
             "text-wrap": "wrap",
-            "text-max-width": "110px",
-            "text-background-color": "#090F1A",
-            "text-background-opacity": 0.92,
+            "text-max-width": "120px",
+            "text-background-color": TOKENS.surface,
+            "text-background-opacity": 0.94,
             "text-background-padding": "2px",
             "text-background-shape": "roundrectangle",
             width: "data(nodeSize)",
             height: "data(nodeSize)",
             "border-width": 2,
-            "border-color": "#0C1320",
+            "border-color": TOKENS.surface,
             "transition-property": "opacity",
-            "transition-duration": 150,
+            "transition-duration": 120,
           },
         },
         {
           selector: 'node[node_type = "evidence"]',
-          style: { width: 42, height: 28 },
+          style: {
+            width: 40,
+            height: 26,
+            "background-color": TOKENS.surfaceAlt,
+            "border-color": TOKENS.borderControl,
+          },
         },
         {
           selector: "edge",
           style: {
-            width: 2.1,
-            "line-color": "#38BDF8",
-            "target-arrow-color": "#38BDF8",
+            width: 2,
+            "line-color": TOKENS.accent,
+            "target-arrow-color": TOKENS.accent,
             "target-arrow-shape": "triangle",
             "arrow-scale": 0.85,
             "curve-style": "bezier",
             label: denseGraph ? "" : "data(label)",
-            "font-size": "8.5px",
+            "font-family": TOKENS.fontSans,
+            "font-size": "9.5px",
             "font-weight": 500,
-            color: "#CBD5E1",
+            color: TOKENS.inkSecondary,
             "text-rotation": "autorotate",
             "text-margin-y": -7,
-            "text-background-color": "#090F1A",
-            "text-background-opacity": 0.9,
+            "text-background-color": TOKENS.surface,
+            "text-background-opacity": 0.94,
             "text-background-padding": "2px",
             "text-background-shape": "roundrectangle",
             "transition-property": "opacity",
-            "transition-duration": 150,
+            "transition-duration": 120,
           },
         },
         {
@@ -178,17 +187,17 @@ export const ConnectionsGraph: React.FC<ConnectionsGraphProps> = ({
           style: {
             "line-style": "dashed",
             "line-dash-pattern": [6, 4],
-            "line-color": "#F59E0B",
-            "target-arrow-color": "#F59E0B",
+            "line-color": TOKENS.inkSecondary,
+            "target-arrow-color": TOKENS.inkSecondary,
             width: 1.5,
-            opacity: denseGraph ? 0.65 : 0.9,
+            opacity: denseGraph ? 0.7 : 0.92,
           },
         },
         {
           selector: "edge.highlighted",
           style: {
             label: "data(label)",
-            width: 3,
+            width: 2.8,
             opacity: 1,
             "z-index": 999,
           },
@@ -198,23 +207,23 @@ export const ConnectionsGraph: React.FC<ConnectionsGraphProps> = ({
           style: {
             opacity: 1,
             "border-width": 3,
-            "border-color": "#22D3EE",
+            "border-color": TOKENS.ink,
             "z-index": 999,
           },
         },
         {
           selector: ".dimmed",
           style: {
-            opacity: 0.18,
+            opacity: 0.2,
           },
         },
         {
           selector: ":selected",
           style: {
-            "border-width": 3.5,
-            "border-color": "#22D3EE",
-            "line-color": "#22D3EE",
-            "target-arrow-color": "#22D3EE",
+            "border-width": 3,
+            "border-color": TOKENS.accent,
+            "line-color": TOKENS.accentHover,
+            "target-arrow-color": TOKENS.accentHover,
             label: "data(label)",
             opacity: 1,
           },
@@ -268,17 +277,17 @@ export const ConnectionsGraph: React.FC<ConnectionsGraphProps> = ({
       const trio = edge.union(edge.source()).union(edge.target());
       cy.elements().not(trio).addClass("dimmed");
       trio.addClass("highlighted");
-      cy.animate({ fit: { eles: trio, padding: 80 } }, { duration: 250 });
+      cy.animate({ fit: { eles: trio, padding: 80 } }, { duration: 200 });
       onSelect({ kind: "edge", data: edge.data() });
     } else if (elem.group() === "nodes") {
       const node = elem as cytoscape.NodeSingular;
       const hood = node.closedNeighborhood();
       cy.elements().not(hood).addClass("dimmed");
       hood.addClass("highlighted");
-      cy.animate({ fit: { eles: hood, padding: 80 } }, { duration: 250 });
+      cy.animate({ fit: { eles: hood, padding: 80 } }, { duration: 200 });
       onSelect({ kind: "node", data: node.data() });
     }
   }, [focusElementId, onSelect]);
 
-  return <div ref={containerRef} className="w-full h-[540px] bg-[#090f1a] rounded-xl border border-[#1f2f47]" />;
+  return <div ref={containerRef} className="w-full h-[520px] bg-surface rounded-panel border border-border" />;
 };

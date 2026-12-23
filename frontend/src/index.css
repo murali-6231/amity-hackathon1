@@ -2,51 +2,169 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+
+  /* Core surfaces and text */
+  --cw-canvas: #F5F6F8;
+  --cw-surface: #FFFFFF;
+  --cw-surface-alt: #EBEEF2;
+  --cw-ink: #17202E;
+  --cw-ink-secondary: #556070;
+  --cw-ink-disabled: #667080;
+
+  /* Borders */
+  --cw-border: #DCE0E6;
+  --cw-border-control: #828C9C;
+
+  /* Action and selection accent */
+  --cw-accent: #1F4FA8;
+  --cw-accent-hover: #183E87;
+  --cw-accent-soft: #EDF2FA;
+
+  /* Status only */
+  --cw-confirmed: #1D7A55;
+  --cw-confirmed-bg: #EDF6F2;
+  --cw-confirmed-border: #9CCAB6;
+
+  --cw-review: #9A6200;
+  --cw-review-bg: #FDF6E7;
+  --cw-review-border: #DFC086;
+
+  --cw-contradiction: #B3362D;
+  --cw-contradiction-hover: #962A22;
+  --cw-contradiction-bg: #FBEFEE;
+  --cw-contradiction-border: #DFA9A5;
+
+  /* Backdrop and overlay shadow for dialogs, menus, and drawers only */
+  --cw-backdrop: rgba(23, 32, 46, 0.36);
+  --cw-shadow-overlay: 0 8px 24px rgba(23, 32, 46, 0.12), 0 2px 6px rgba(23, 32, 46, 0.06);
+}
+
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
+    font-size: 16px;
+    background-color: var(--cw-canvas);
+    color: var(--cw-ink);
   }
 
   body {
-    background-color: #080c13;
-    color: #e2e8f0;
-    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    margin: 0;
+    background-color: var(--cw-canvas);
+    color: var(--cw-ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
   }
 
-  /* Subtle dark scrollbars for forensic telemetry panels */
+  ::selection {
+    background-color: var(--cw-accent-soft);
+    color: var(--cw-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cw-accent);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [tabindex] {
+    scroll-margin: 16px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--cw-accent);
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #090f1a;
+    background: var(--cw-canvas);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #24354f;
-    border-radius: 9999px;
+    background: var(--cw-border-control);
+    border-radius: 4px;
+    border: 2px solid var(--cw-canvas);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #334a6b;
+    background: var(--cw-ink-secondary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 @layer components {
+  /* Temporary light-token aliases for pages not yet migrated; removed during final cleanup. */
   .cw-panel {
-    @apply bg-[#101929] border border-[#1f2f47] rounded-2xl;
+    @apply bg-surface border border-border rounded-panel;
   }
 
   .cw-panel-elevated {
-    @apply bg-[#162236] border border-[#2d415f] rounded-xl;
+    @apply bg-surface border border-border rounded-panel;
+  }
+
+  .cw-panel-inset {
+    @apply bg-canvas border border-border rounded-panel;
   }
 
   .cw-input-dark {
-    @apply bg-[#090f1a] border border-[#1f2f47] text-slate-100 placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/60;
+    @apply bg-surface border border-border-control text-ink placeholder:text-ink-secondary rounded-control px-3 py-2 text-cw-14 transition-colors;
   }
 
-  .cw-legacy-surface {
-    color-scheme: light;
+  .cw-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-accent hover:bg-accent-hover text-surface font-medium border border-accent transition-colors disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .cw-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-surface hover:bg-canvas text-ink font-medium border border-border-control transition-colors disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .cw-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-transparent hover:bg-surface-alt text-ink-secondary hover:text-ink font-medium border border-transparent transition-colors disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .cw-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-contradiction hover:bg-contradiction-hover text-surface font-medium border border-contradiction transition-colors disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .cw-btn-success {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-surface hover:bg-confirmed-bg text-confirmed font-medium border border-confirmed-border transition-colors disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .cw-badge {
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-cw-13 font-medium rounded-control border whitespace-nowrap;
+  }
+
+  .cw-link {
+    @apply text-accent hover:text-accent-hover underline-offset-4 hover:underline transition-colors;
+  }
+
+  .cw-section-title {
+    @apply text-cw-16 font-semibold text-ink;
+  }
+
+  .cw-section-subtitle {
+    @apply text-cw-13 text-ink-secondary;
   }
 }
