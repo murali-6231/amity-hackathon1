@@ -1,0 +1,102 @@
+# CASEWEAVE v2 — Safe Version Control Exclusion Rules (Phase 9 Staging Workspace)
+# Never commit databases, raw or synthetic evidence, uploads, backups, model weights, secrets, credentials, or local runtimes.
+
+# Python & Virtual Environments
+/.venv/
+/venv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Node & Frontend Build Outputs
+/frontend/node_modules/
+node_modules/
+/frontend/dist/
+/frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Staging & Investigation Databases, Runtime Directories & Storage (CRITICAL)
+/data/
+/staging_runtime/
+caseweave_v2_staging.db*
+caseweave_v2.db*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.local_auth_secret
+settings.json
+/storage/
+/vault/
+/working/
+/uploads/
+/reports/
+/logs/
+*.log
+*.jsonl
+
+# Synthetic Evidence, Demo Samples & Datasets (anchored so backend/app/datasets/ source remains tracked)
+/demo_samples/
+/synthetic_cases/
+/datasets/
+/training_prepared/
+*SYNTHETIC*
+*.csv
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.pdf
+*.eml
+*.msg
+
+# Model Weights & Bundled Runtimes
+/models/
+/.tools/
+*.gguf
+*.bin
+*.onnx
+*.safetensors
+*.pt
+*.pth
+
+# Backups & Temporary Archives
+/backups/
+phase*_complete_*/
+phase*_sha256_manifest.txt
+*.bak
+*.bak.*
+*.orig
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.gz
+
+# Secrets, Credentials & Environment Files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+.git-credentials
+*credentials*.json
+*secret*.json
+*secret*.txt
+
+# IDE & OS Noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

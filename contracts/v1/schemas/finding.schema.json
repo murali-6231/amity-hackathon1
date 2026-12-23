@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/finding.schema.json",
+  "title": "Finding",
+  "type": "object",
+  "required": [
+    "finding_id",
+    "case_id",
+    "category",
+    "severity",
+    "title",
+    "description",
+    "supporting_evidence_ids",
+    "relevant_timestamps",
+    "detection_method",
+    "explanation",
+    "verification_status",
+    "investigator_notes"
+  ],
+  "properties": {
+    "finding_id": { "type": "string", "pattern": "^FND-[A-Z0-9_-]{6,40}$" },
+    "case_id": { "$ref": "common.schema.json#/$defs/CaseId" },
+    "category": { "type": "string" },
+    "severity": {
+      "type": "string",
+      "enum": ["High priority", "Medium priority", "Requires verification", "Low priority", "Information"]
+    },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "supporting_evidence_ids": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/EvidenceId" }
+    },
+    "relevant_timestamps": { "type": "array", "items": { "type": "string" } },
+    "detection_method": { "type": "string" },
+    "explanation": { "type": "string" },
+    "verification_status": {
+      "type": "string",
+      "enum": ["Confirmed", "Rejected", "Requires further examination", "Requires verification"]
+    },
+    "investigator_notes": { "type": "string" },
+    "reviewed_by": { "type": ["string", "null"] },
+    "reviewed_at": { "type": ["string", "null"] },
+    "created_at": { "type": ["string", "null"] },
+    "is_synthetic": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

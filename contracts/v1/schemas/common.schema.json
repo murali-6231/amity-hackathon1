@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/common.schema.json",
+  "title": "CASEWEAVE v2 Common Contract Definitions",
+  "$defs": {
+    "CaseId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,32}$"
+    },
+    "EvidenceId": {
+      "type": "string",
+      "pattern": "^EVD-[A-Za-z0-9_-]{3,32}$"
+    },
+    "EvidenceReference": {
+      "type": "object",
+      "required": ["evidence_id", "source_location"],
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/EvidenceId" },
+        "source_location": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "event_id": { "type": ["string", "null"], "maxLength": 40 },
+        "excerpt": { "type": ["string", "null"], "maxLength": 500 },
+        "timestamp": { "type": ["string", "null"], "maxLength": 128 }
+      },
+      "additionalProperties": true
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "required": ["error", "message"],
+      "properties": {
+        "error": {
+          "type": "string",
+          "enum": [
+            "CASEWEAVE_ERROR",
+            "NOT_FOUND",
+            "AUTHENTICATION_REQUIRED",
+            "VALIDATION_ERROR",
+            "REQUEST_VALIDATION_ERROR",
+            "RESOURCE_LIMIT_EXCEEDED",
+            "VAULT_INTEGRITY_ERROR",
+            "ARCHIVE_SECURITY_BLOCK",
+            "LOCAL_MODEL_UNAVAILABLE",
+            "INTERNAL_SERVER_ERROR"
+          ]
+        },
+        "message": { "type": "string" },
+        "detail": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "Contradiction": {
+      "type": "object",
+      "required": [
+        "contradiction_id",
+        "case_id",
+        "contradiction_type",
+        "severity",
+        "title",
+        "description",
+        "is_formatting_or_tz_only",
+        "side_a_summary",
+        "side_b_summary",
+        "side_a_references",
+        "side_b_references",
+        "resolution_status"
+      ],
+      "properties": {
+        "contradiction_id": { "type": "string", "pattern": "^CTR-[A-Z0-9_-]{4,36}$" },
+        "case_id": { "$ref": "#/$defs/CaseId" },
+        "contradiction_type": {
+          "type": "string",
+          "enum": [
+            "timestamp_conflict",
+            "amount_mismatch",
+            "identifier_conflict",
+            "statement_vs_event",
+            "phone_account_conflict",
+            "identity_inconsistency",
+            "timezone_or_formatting_difference"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["High priority", "Medium priority", "Requires verification", "Low priority", "Information"]
+        },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "is_formatting_or_tz_only": { "type": "boolean" },
+        "side_a_summary": { "type": "string" },
+        "side_b_summary": { "type": "string" },
+        "side_a_references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidenceReference" }
+        },
+        "side_b_references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidenceReference" }
+        },
+        "resolution_status": {
+          "type": "string",
+          "enum": ["unresolved", "resolved_timezone_or_format", "resolved_verified", "dismissed"]
+        },
+        "resolution_notes": { "type": "string" },
+        "reviewed_by": { "type": ["string", "null"] },
+        "reviewed_at": { "type": ["string", "null"] },
+        "is_machine_generated": { "type": "boolean" },
+        "created_at": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "EvidenceGap": {
+      "type": "object",
+      "required": [
+        "gap_id",
+        "case_id",
+        "gap_category",
+        "impact_level",
+        "priority_score",
+        "title",
+        "description",
+        "affected_references",
+        "recommended_records",
+        "status"
+      ],
+      "properties": {
+        "gap_id": { "type": "string", "pattern": "^GAP-[A-Z0-9_-]{4,36}$" },
+        "case_id": { "$ref": "#/$defs/CaseId" },
+        "gap_category": {
+          "type": "string",
+          "enum": [
+            "missing_corroboration",
+            "unverified_identity",
+            "unexplained_event",
+            "missing_transaction_record",
+            "unsupported_graph_connection",
+            "missing_timestamp",
+            "unavailable_record"
+          ]
+        },
+        "impact_level": { "type": "string", "enum": ["high", "medium", "low"] },
+        "priority_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "affected_references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidenceReference" }
+        },
+        "recommended_records": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": { "type": "string", "enum": ["open", "acquired_or_resolved", "accepted_limitation"] },
+        "notes": { "type": "string" },
+        "created_at": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "AssistantGroundedResponse": {
+      "type": "object",
+      "required": [
+        "mode",
+        "abstained",
+        "directly_extracted_facts",
+        "deterministic_analytical_findings",
+        "ai_interpretation",
+        "unverified_hypotheses",
+        "citations",
+        "citation_validation",
+        "uncertainty_notes",
+        "limitations"
+      ],
+      "properties": {
+        "mode": { "type": "string" },
+        "abstained": { "type": "boolean" },
+        "abstention_reason": { "type": ["string", "null"] },
+        "directly_extracted_facts": { "type": "array", "items": { "type": "string" } },
+        "deterministic_analytical_findings": { "type": "array", "items": { "type": "string" } },
+        "ai_interpretation": { "type": "string" },
+        "unverified_hypotheses": { "type": "array", "items": { "type": "string" } },
+        "citations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidenceReference" }
+        },
+        "citation_validation": {
+          "type": "object",
+          "required": [
+            "cited_ids_valid",
+            "validated_evidence_ids",
+            "rejected_references",
+            "unsupported_claims",
+            "grounded_claim_ratio"
+          ],
+          "properties": {
+            "cited_ids_valid": { "type": "boolean" },
+            "validated_evidence_ids": { "type": "array", "items": { "type": "string" } },
+            "rejected_references": { "type": "array", "items": { "type": "string" } },
+            "unsupported_claims": { "type": "array", "items": { "type": "string" } },
+            "grounded_claim_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "uncertainty_notes": { "type": "array", "items": { "type": "string" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/event.schema.json",
+  "title": "Event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "case_id",
+    "source_evidence_id",
+    "timezone_info",
+    "timestamp_precision",
+    "event_type",
+    "description",
+    "source_location",
+    "extraction_method",
+    "is_missing_timestamp",
+    "is_synthetic"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^EVT-[A-Z0-9_-]{6,40}$" },
+    "case_id": { "$ref": "common.schema.json#/$defs/CaseId" },
+    "source_evidence_id": { "$ref": "common.schema.json#/$defs/EvidenceId" },
+    "source_filename": { "type": "string" },
+    "source_format": { "type": "string" },
+    "timestamp_original": { "type": ["string", "null"] },
+    "timestamp_normalized": { "type": ["string", "null"] },
+    "timestamp": { "type": ["string", "null"] },
+    "timezone_info": { "type": "string" },
+    "timestamp_precision": { "type": "string", "enum": ["second", "minute", "day", "unknown"] },
+    "event_type": { "type": "string" },
+    "description": { "type": "string" },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity_id", "entity_type", "label"],
+        "properties": {
+          "entity_id": { "type": "string" },
+          "entity_type": { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "entity_labels": { "type": "array", "items": { "type": "string" } },
+    "location": { "type": ["string", "null"] },
+    "latitude": { "type": ["number", "null"] },
+    "longitude": { "type": ["number", "null"] },
+    "source_location": { "type": "string" },
+    "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "extraction_method": { "type": "string" },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "is_missing_timestamp": { "type": "boolean" },
+    "is_uncertain": { "type": "boolean" },
+    "is_synthetic": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/audit_log.schema.json",
+  "title": "AuditLog",
+  "type": "object",
+  "required": [
+    "log_id",
+    "actor",
+    "action",
+    "details",
+    "created_at"
+  ],
+  "properties": {
+    "log_id": { "type": "integer", "minimum": 1 },
+    "case_id": { "type": ["string", "null"] },
+    "evidence_id": { "type": ["string", "null"] },
+    "actor": { "type": "string" },
+    "action": { "type": "string" },
+    "details": { "type": "object" },
+    "created_at": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

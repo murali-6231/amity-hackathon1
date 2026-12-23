@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/review.schema.json",
+  "title": "Review",
+  "type": "object",
+  "required": [
+    "review_id",
+    "case_id",
+    "target_type",
+    "target_id",
+    "decision",
+    "reviewer",
+    "is_investigator_approved"
+  ],
+  "properties": {
+    "review_id": { "type": "string", "pattern": "^REV-[A-Z0-9_-]{4,36}$" },
+    "case_id": { "$ref": "common.schema.json#/$defs/CaseId" },
+    "target_type": {
+      "type": "string",
+      "enum": ["finding", "hypothesis", "contradiction", "challenge", "evidence_gap", "entity_proposal"]
+    },
+    "target_id": { "type": "string" },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "Confirmed",
+        "Rejected",
+        "Requires further examination",
+        "Requires verification",
+        "confirmed_same",
+        "rejected_distinct",
+        "investigator_confirmed",
+        "investigator_rejected",
+        "resolved_verified",
+        "resolved_timezone_or_format",
+        "dismissed",
+        "investigator_acknowledged",
+        "mitigated",
+        "acquired_or_resolved",
+        "accepted_limitation"
+      ]
+    },
+    "notes": { "type": "string", "maxLength": 4000 },
+    "reviewer": { "type": "string" },
+    "previous_status": { "type": ["string", "null"] },
+    "new_status": { "type": ["string", "null"] },
+    "is_investigator_approved": { "type": "boolean" },
+    "created_at": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/simulation.schema.json",
+  "title": "Simulation",
+  "type": "object",
+  "required": [
+    "simulation_id",
+    "case_id",
+    "simulation_type",
+    "configuration",
+    "is_isolated",
+    "original_state_modified",
+    "temporary_snapshot_discarded",
+    "non_evidentiary_disclaimer",
+    "baseline_counts",
+    "simulated_counts",
+    "affected_findings",
+    "hypothesis_impacts",
+    "robustness_metrics",
+    "reproducible_seed_hash"
+  ],
+  "properties": {
+    "simulation_id": { "type": "string", "pattern": "^SIM-[A-Z0-9_-]{4,36}$" },
+    "case_id": { "$ref": "common.schema.json#/$defs/CaseId" },
+    "simulation_type": {
+      "type": "string",
+      "enum": [
+        "source_removal",
+        "timestamp_uncertainty",
+        "identity_uncertainty",
+        "hypothesis_comparison"
+      ]
+    },
+    "configuration": { "type": "object" },
+    "is_isolated": { "type": "boolean", "const": true },
+    "original_state_modified": { "type": "boolean", "const": false },
+    "temporary_snapshot_discarded": { "type": "boolean", "const": true },
+    "non_evidentiary_disclaimer": { "type": "string" },
+    "baseline_counts": { "type": "object" },
+    "simulated_counts": { "type": "object" },
+    "affected_findings": {
+      "type": "object",
+      "required": ["disappeared", "persisted", "newly_triggered"],
+      "properties": {
+        "disappeared": { "type": "array", "items": { "type": "string" } },
+        "persisted": { "type": "array", "items": { "type": "string" } },
+        "newly_triggered": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "hypothesis_impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hypothesis_id", "title", "baseline_confidence", "simulated_confidence", "delta", "impact_label"],
+        "properties": {
+          "hypothesis_id": { "type": "string" },
+          "title": { "type": "string" },
+          "baseline_confidence": { "type": "number" },
+          "simulated_confidence": { "type": "number" },
+          "delta": { "type": "number" },
+          "impact_label": { "type": "string" }
+        }
+      }
+    },
+    "robustness_metrics": {
+      "type": "object",
+      "required": [
+        "affected_findings_count",
+        "independently_corroborated_findings_count",
+        "single_source_dependencies_count",
+        "hypotheses_weakened_count",
+        "findings_surviving_uncertainty_count",
+        "source_removal_change_rate"
+      ],
+      "properties": {
+        "affected_findings_count": { "type": "integer", "minimum": 0 },
+        "independently_corroborated_findings_count": { "type": "integer", "minimum": 0 },
+        "single_source_dependencies_count": { "type": "integer", "minimum": 0 },
+        "hypotheses_weakened_count": { "type": "integer", "minimum": 0 },
+        "findings_surviving_uncertainty_count": { "type": "integer", "minimum": 0 },
+        "source_removal_change_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "reproducible_seed_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{16,64}$" },
+    "created_by": { "type": "string" },
+    "created_at": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

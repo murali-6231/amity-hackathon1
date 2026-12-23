@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #080c13;
+    color: #e2e8f0;
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  /* Subtle dark scrollbars for forensic telemetry panels */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #090f1a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #24354f;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334a6b;
+  }
+}
+
+@layer components {
+  .cw-panel {
+    @apply bg-[#101929] border border-[#1f2f47] rounded-2xl;
+  }
+
+  .cw-panel-elevated {
+    @apply bg-[#162236] border border-[#2d415f] rounded-xl;
+  }
+
+  .cw-input-dark {
+    @apply bg-[#090f1a] border border-[#1f2f47] text-slate-100 placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/60;
+  }
+
+  .cw-legacy-surface {
+    color-scheme: light;
+  }
+}

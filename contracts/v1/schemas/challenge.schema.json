@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/challenge.schema.json",
+  "title": "Challenge",
+  "type": "object",
+  "required": [
+    "challenge_id",
+    "case_id",
+    "target_type",
+    "target_id",
+    "challenge_category",
+    "severity",
+    "title",
+    "challenge_statement",
+    "alternative_explanation",
+    "affected_evidence_references",
+    "affected_finding_ids",
+    "verification_questions",
+    "status"
+  ],
+  "properties": {
+    "challenge_id": { "type": "string", "pattern": "^CHL-[A-Z0-9_-]{4,36}$" },
+    "case_id": { "$ref": "common.schema.json#/$defs/CaseId" },
+    "target_type": {
+      "type": "string",
+      "enum": ["finding", "hypothesis", "entity_relationship", "timeline_event", "evidence", "contradiction"]
+    },
+    "target_id": { "type": "string", "minLength": 1 },
+    "challenge_category": {
+      "type": "string",
+      "enum": [
+        "unsupported_assumption",
+        "single_source_dependency",
+        "weak_relationship",
+        "alternative_explanation",
+        "disconfirming_evidence",
+        "missing_corroboration"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["High priority", "Medium priority", "Requires verification", "Low priority", "Information"]
+    },
+    "title": { "type": "string" },
+    "challenge_statement": { "type": "string" },
+    "alternative_explanation": { "type": "string" },
+    "affected_evidence_references": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/EvidenceReference" }
+    },
+    "affected_finding_ids": { "type": "array", "items": { "type": "string" } },
+    "verification_questions": { "type": "array", "items": { "type": "string" } },
+    "status": {
+      "type": "string",
+      "enum": ["open", "investigator_acknowledged", "mitigated", "dismissed"]
+    },
+    "reviewed_by": { "type": ["string", "null"] },
+    "reviewed_at": { "type": ["string", "null"] },
+    "resolution_notes": { "type": "string" },
+    "created_at": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

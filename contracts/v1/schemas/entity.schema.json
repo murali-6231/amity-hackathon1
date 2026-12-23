@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caseweave.local/contracts/v1/schemas/entity.schema.json",
+  "title": "Entity",
+  "type": "object",
+  "required": [
+    "entity_id",
+    "entity_type",
+    "display_label",
+    "mention_count",
+    "source_evidence_ids"
+  ],
+  "properties": {
+    "entity_id": { "type": "string", "pattern": "^ENT-[A-Z0-9_-]{4,36}$" },
+    "case_id": { "$ref": "common.schema.json#/$defs/CaseId" },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "person",
+        "phone",
+        "email",
+        "ip",
+        "device_id",
+        "vehicle_reg",
+        "location",
+        "account_id",
+        "username",
+        "url",
+        "organization"
+      ]
+    },
+    "display_label": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "normalized_value": { "type": "string", "maxLength": 256 },
+    "mention_count": { "type": "integer", "minimum": 1 },
+    "first_seen": { "type": ["string", "null"] },
+    "last_seen": { "type": ["string", "null"] },
+    "source_evidence_ids": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/EvidenceId" }
+    }
+  },
+  "additionalProperties": true
+}
