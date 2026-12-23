@@ -1,8 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ChevronDown, ChevronRight, Eye, FolderUp, Play, ShieldCheck, UploadCloud } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  FolderUp,
+  Play,
+  ShieldCheck,
+  UploadCloud,
+} from "lucide-react";
 import { api } from "../api";
 import { InfoTip } from "../components/InfoTip";
+import { WorkspaceHeader } from "../components/InnovationPrimitives";
 import { StatusPill, formatBytes } from "../components/StatusPill";
+import {
+  Badge,
+  Button,
+  DataTableView,
+  HashValue,
+  InlineAlert,
+  Input,
+  type TableColumn,
+} from "../components/ui";
 import type { CaseRecord, EvidenceItem } from "../types";
 
 interface Props {
@@ -30,7 +48,12 @@ function terminalJobsSignature(list: CaseJobItem[]): string {
     .join("|");
 }
 
-export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRefresh, onOpenEvidence }) => {
+export const EvidenceFilesPage: React.FC<Props> = ({
+  activeCase,
+  evidence,
+  onRefresh,
+  onOpenEvidence,
+}) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -40,7 +63,7 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
   const [jobs, setJobs] = useState<CaseJobItem[]>([]);
   const [showSupported, setShowSupported] = useState(false);
   const [search, setSearch] = useState("");
-  const [verifyBanner, setVerifyBanner] = useState<string | null>(null);
+  const [verifyBanner, setVerifyBanner] = useState<{ ok: boolean; text: string } | null>(null);
   const prevActiveCountRef = useRef<number>(0);
   const actionInFlightRef = useRef<boolean>(false);
   const pollInFlightRef = useRef<boolean>(false);
@@ -68,7 +91,10 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
     folderInputRef.current.setAttribute("directory", "");
   }, []);
 
-  const syncJobsAndEvidence = async (forceRefresh = false, caseIdSnapshot = activeCaseIdRef.current): Promise<number> => {
+  const syncJobsAndEvidence = async (
+    forceRefresh = false,
+    caseIdSnapshot = activeCaseIdRef.current
+  ): Promise<number> => {
     if (forceRefresh) pendingForceRefreshRef.current = true;
     if (pollInFlightRef.current) return jobs.length;
     pollInFlightRef.current = true;
@@ -93,25 +119,41 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
       const prevActive = prevActiveCountRef.current;
       prevActiveCountRef.current = active.length;
       const termSig = terminalJobsSignature(list);
-      const terminalChanged = lastTerminalSigRef.current !== null && termSig !== lastTerminalSigRef.current;
+      const terminalChanged =
+        lastTerminalSigRef.current !== null && termSig !== lastTerminalSigRef.current;
       lastTerminalSigRef.current = termSig;
       setJobs(active);
 
       let refreshedList: EvidenceItem[] | null | void = undefined;
-      if (shouldForce || active.length > 0 || prevActive > 0 || terminalChanged || hasProcessingEvidenceRef.current) {
+      if (
+        shouldForce ||
+        active.length > 0 ||
+        prevActive > 0 ||
+        terminalChanged ||
+        hasProcessingEvidenceRef.current
+      ) {
         refreshedList = await onRefreshRef.current();
       }
       if (!isMountedRef.current || activeCaseIdRef.current !== targetCaseId) return 0;
       const stillProcessing = Array.isArray(refreshedList)
         ? refreshedList.some((e) => e.status === "Processing")
         : hasProcessingEvidenceRef.current;
-      if (active.length === 0 && !actionInFlightRef.current && !stillProcessing && refreshedList !== null) {
+      if (
+        active.length === 0 &&
+        !actionInFlightRef.current &&
+        !stillProcessing &&
+        refreshedList !== null
+      ) {
         setAnalyzing(false);
       }
       return active.length;
     } finally {
       pollInFlightRef.current = false;
-      if (isMountedRef.current && pendingForceRefreshRef.current && activeCaseIdRef.current === caseIdSnapshot) {
+      if (
+        isMountedRef.current &&
+        pendingForceRefreshRef.current &&
+        activeCaseIdRef.current === caseIdSnapshot
+      ) {
         void syncJobsAndEvidence(false, caseIdSnapshot);
       }
     }
@@ -136,6 +178,7 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
       cancelled = true;
       window.clearInterval(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCase.case_id]);
 
   const handleUpload = async (fileList: FileList | null, autoRun: boolean) => {
@@ -162,7 +205,12 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
       actionInFlightRef.current = false;
       if (isMountedRef.current) {
         setAnalyzing(false);
-        setUploadErrors([{ filename: "Upload Batch", error: err instanceof Error ? err.message : "Upload failed" }]);
+        setUploadErrors([
+          {
+            filename: "Upload batch",
+            error: err instanceof Error ? err.message : "Upload failed",
+          },
+        ]);
       }
     } finally {
       actionInFlightRef.current = false;
@@ -186,7 +234,12 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
       actionInFlightRef.current = false;
       if (isMountedRef.current) {
         setAnalyzing(false);
-        setUploadErrors([{ filename: "Analysis", error: err instanceof Error ? err.message : "Could not start evidence analysis." }]);
+        setUploadErrors([
+          {
+            filename: "Analysis",
+            error: err instanceof Error ? err.message : "Could not start evidence analysis.",
+          },
+        ]);
       }
     }
   };
@@ -194,236 +247,411 @@ export const EvidenceFilesPage: React.FC<Props> = ({ activeCase, evidence, onRef
   const handleQuickVerify = async (eid: string) => {
     try {
       const res = await api.verifyHash(eid);
-      setVerifyBanner(res.matches ? `${eid}: File integrity verified (matches original SHA-256).` : `${eid}: WARNING — ${res.warning}`);
+      setVerifyBanner({
+        ok: res.matches,
+        text: res.matches
+          ? `${eid}: Integrity verified against sealed SHA-256 checksum.`
+          : `${eid}: Checksum mismatch — ${res.warning || "file differs from sealed record."}`,
+      });
     } catch (err) {
-      setUploadErrors([{ filename: eid, error: err instanceof Error ? err.message : "SHA-256 verification request failed." }]);
+      setUploadErrors([
+        {
+          filename: eid,
+          error: err instanceof Error ? err.message : "SHA-256 verification request failed.",
+        },
+      ]);
     }
   };
 
-  const pendingCount = evidence.filter((f) => f.status === "Uploaded" || f.status === "Identified").length;
+  const pendingCount = evidence.filter(
+    (f) => f.status === "Uploaded" || f.status === "Identified"
+  ).length;
+  const isBusy = analyzing || jobs.length > 0 || hasProcessingEvidence;
+  const hasFiles = evidence.length > 0;
+
   const filtered = evidence.filter((ef) => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
-    return ef.original_filename.toLowerCase().includes(q) || ef.detected_format.toLowerCase().includes(q) || ef.status.toLowerCase().includes(q) || ef.sha256_hash.toLowerCase().includes(q);
+    return (
+      ef.original_filename.toLowerCase().includes(q) ||
+      ef.evidence_id.toLowerCase().includes(q) ||
+      ef.detected_format.toLowerCase().includes(q) ||
+      ef.status.toLowerCase().includes(q) ||
+      ef.sha256_hash.toLowerCase().includes(q)
+    );
   });
+
+  const columns: Array<TableColumn<EvidenceItem>> = [
+    {
+      key: "file",
+      header: "File",
+      render: (ef) => (
+        <div className="space-y-0.5 min-w-[200px]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-medium text-ink break-all">{ef.original_filename}</span>
+            {ef.extension_mismatch && (
+              <Badge tone="contradiction">
+                <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                Signature mismatch
+              </Badge>
+            )}
+            {ef.is_duplicate_of && <Badge tone="review">Duplicate</Badge>}
+          </div>
+          <div className="text-cw-13 text-ink-secondary font-mono">
+            {ef.evidence_id}
+            {ef.original_relative_path && ef.original_relative_path !== ef.original_filename
+              ? ` · ${ef.original_relative_path}`
+              : ""}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "format",
+      header: "Format",
+      render: (ef) => (
+        <span className="font-medium text-ink whitespace-nowrap">
+          {ef.detected_format.toUpperCase()}
+        </span>
+      ),
+    },
+    {
+      key: "size",
+      header: "Size",
+      align: "right",
+      render: (ef) => (
+        <span className="text-ink-secondary whitespace-nowrap tabular-nums">
+          {formatBytes(ef.file_size)}
+        </span>
+      ),
+    },
+    {
+      key: "sha256",
+      header: "SHA-256",
+      render: (ef) => <HashValue hash={ef.sha256_hash} length={12} />,
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (ef) => <StatusPill status={ef.status} />,
+    },
+    {
+      key: "findings",
+      header: "Findings",
+      render: (ef) => {
+        const fullText = ef.error_message || ef.plain_summary || ef.extraction_summary || "—";
+        return (
+          <div
+            tabIndex={fullText.length > 90 ? 0 : undefined}
+            title={fullText}
+            className="text-ink-secondary max-w-sm line-clamp-2 focus:line-clamp-none rounded-control"
+          >
+            {fullText}
+          </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      render: (ef) => (
+        <div className="inline-flex items-center justify-end gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void handleQuickVerify(ef.evidence_id)}
+            title="Verify SHA-256 checksum against sealed vault file"
+            aria-label={`Verify SHA-256 checksum for ${ef.original_filename}`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-confirmed" aria-hidden="true" />
+            Verify
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onOpenEvidence(ef.evidence_id)}
+          >
+            Inspect
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Upload Area */}
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-bold text-slate-100">Evidence Vault — Upload &amp; Analyse</h1>
-            <p className="text-xs text-slate-400">
-              Original files are sealed in your local Evidence Vault with SHA-256 fingerprints. Analysis always runs on separate working copies.
+      <WorkspaceHeader
+        activeCase={activeCase}
+        title="Evidence"
+        subtitle="Original files stay sealed with SHA-256 checksums; analysis always runs on working copies."
+        rightSlot={
+          hasFiles ? (
+            <Button
+              variant={pendingCount > 0 ? "primary" : "secondary"}
+              size="sm"
+              loading={isBusy}
+              onClick={() => void handleAnalyzeClick()}
+            >
+              {!isBusy && <Play className="w-3.5 h-3.5" aria-hidden="true" />}
+              {isBusy
+                ? "Analysing…"
+                : pendingCount > 0
+                  ? `Analyse (${pendingCount})`
+                  : "Re-analyse all"}
+            </Button>
+          ) : undefined
+        }
+      />
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(e) => void handleUpload(e.target.files, false)}
+      />
+      <input
+        ref={folderInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(e) => void handleUpload(e.target.files, false)}
+      />
+
+      {/* Drop zone: ~160px tall when empty; compact horizontal bar once files exist */}
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          void handleUpload(e.dataTransfer.files, false);
+        }}
+        className={`rounded-panel border border-dashed transition-colors duration-150 ${
+          dragOver
+            ? "border-accent bg-accent-soft"
+            : "border-border-control bg-surface"
+        } ${
+          hasFiles
+            ? "px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+            : "min-h-[160px] px-6 py-6 flex flex-col items-center justify-center text-center gap-3"
+        }`}
+      >
+        {hasFiles ? (
+          <>
+            <div className="flex flex-wrap items-center gap-2.5 text-cw-13">
+              <UploadCloud className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <span className="font-medium text-ink">Drop more evidence files here</span>
+              <span className="text-ink-secondary">or add from this computer.</span>
+              <button
+                type="button"
+                onClick={() => setShowSupported((v) => !v)}
+                aria-expanded={showSupported}
+                className="inline-flex items-center gap-1 text-cw-13 font-medium text-accent hover:text-accent-hover hover:underline"
+              >
+                {showSupported ? (
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                Supported formats
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant={pendingCount === 0 ? "primary" : "secondary"}
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Browse files
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => folderInputRef.current?.click()}
+              >
+                <FolderUp className="w-3.5 h-3.5" aria-hidden="true" />
+                Browse folder
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-1 max-w-xl">
+              <div className="flex items-center justify-center gap-2 text-cw-16 font-semibold text-ink">
+                <UploadCloud className="w-5 h-5 text-accent shrink-0" aria-hidden="true" />
+                <span>Drop evidence files here, or browse from this computer</span>
+              </div>
+              <p className="text-cw-13 text-ink-secondary">
+                Supports chat exports, call and GPS logs, documents, spreadsheets, images, audio, video, emails, archives, and SQLite databases.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Browse files
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => folderInputRef.current?.click()}
+              >
+                <FolderUp className="w-3.5 h-3.5" aria-hidden="true" />
+                Browse folder
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowSupported((v) => !v)}
+                aria-expanded={showSupported}
+              >
+                {showSupported ? "Hide formats" : "Supported formats"}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {showSupported && (
+        <div className="bg-surface border border-border rounded-panel p-4 text-cw-13 text-ink-secondary grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <div className="font-semibold text-ink">Full text and metadata extraction</div>
+            <p>
+              TXT, WhatsApp exports, CSV/TSV (call and GPS logs), JSON, XML/SMS, HTML, Markdown, LOG, YAML, VCF, ICS, PDF, DOCX, XLSX, XLS, PPTX, RTF, JPG/PNG/WEBP/TIFF/BMP/HEIC (EXIF and GPS), EML/MBOX/MSG emails, ZIP/TAR/GZ archives, and SQLite databases.
             </p>
           </div>
-          {evidence.length > 0 && (
-            <button
-              onClick={handleAnalyzeClick}
-              disabled={analyzing || jobs.length > 0 || hasProcessingEvidence}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-500 text-white disabled:opacity-50"
-            >
-              <Play className="w-4 h-4" />
-              {analyzing || jobs.length > 0 || hasProcessingEvidence
-                ? "Analysing Evidence..."
-                : pendingCount > 0
-                ? `Analyse Evidence (${pendingCount} Waiting)`
-                : "Re-analyse All Evidence"}
-            </button>
-          )}
-        </div>
-
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); handleUpload(e.dataTransfer.files, false); }}
-          className={`rounded-2xl border-2 border-dashed p-8 text-center transition ${
-            dragOver ? "border-cyan-400 bg-cyan-950/30" : "border-[#2d415f] bg-[#090f1a]/70"
-          }`}
-        >
-          <UploadCloud className="w-10 h-10 text-cyan-400 mx-auto mb-2" />
-          <div className="text-base font-semibold text-slate-100">
-            Drag and drop your evidence here or Browse Files
+          <div className="space-y-1">
+            <div className="font-semibold text-ink">Media, legacy, and damaged files</div>
+            <p>
+              Audio (WAV, MP3, M4A, AAC, OGG, FLAC) and video (MP4, MOV, AVI, MKV, WEBM) extract stream metadata and timestamps, plus transcripts or frame OCR when local tools are installed. Unknown, encrypted, or corrupted files are sealed with SHA-256 checksums and flagged without blocking other files.
+            </p>
           </div>
-          <p className="text-xs text-slate-400 mt-1 max-w-xl mx-auto">
-            Upload chats, call logs, spreadsheets, GPS CSVs, photos, PDFs, Word/Excel/PowerPoint files, emails, audio, video, SQLite databases, archives, or unknown files together.
-          </p>
-
-          <input ref={fileInputRef} type="file" multiple className="hidden" onChange={(e) => handleUpload(e.target.files, false)} />
-          <input ref={folderInputRef} type="file" multiple className="hidden" onChange={(e) => handleUpload(e.target.files, false)} />
-
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white"
-            >
-              Browse Files
-            </button>
-            <button
-              type="button"
-              onClick={() => folderInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#162236] hover:bg-[#1e2f4b] text-slate-200 border border-[#2d415f]"
-            >
-              <FolderUp className="w-4 h-4" />
-              Browse Folder
-            </button>
-          </div>
-
-          {uploadPct !== null && (
-            <div className="mt-4 max-w-md mx-auto">
-              <div className="flex justify-between text-xs text-cyan-300 mb-1 font-medium">
-                <span>Saving safely to local vault &amp; verifying file type...</span>
-                <span>{uploadPct}%</span>
-              </div>
-              <div className="h-2 bg-[#162236] rounded-full overflow-hidden">
-                <div className="h-full bg-cyan-500 transition-all" style={{ width: `${uploadPct}%` }} />
-              </div>
-            </div>
-          )}
         </div>
+      )}
 
-        {/* Supported Formats Accordion */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setShowSupported((v) => !v)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-cyan-300"
+      {uploadPct !== null && (
+        <div role="status" className="bg-surface border border-border rounded-panel p-4 space-y-2">
+          <div className="flex items-center justify-between text-cw-13">
+            <span className="font-medium text-ink">Sealing files in local vault and checking signatures…</span>
+            <span className="font-medium text-ink tabular-nums">{uploadPct}%</span>
+          </div>
+          <svg
+            viewBox="0 0 100 6"
+            preserveAspectRatio="none"
+            className="w-full h-1.5 rounded-sm bg-canvas border border-border overflow-hidden block"
+            aria-hidden="true"
           >
-            {showSupported ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-            What formats are supported and what happens to unknown or damaged files?
-          </button>
-          {showSupported && (
-            <div className="mt-2 p-4 rounded-xl bg-[#0c1320] border border-[#1f2f47] text-xs text-slate-300 grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <b className="text-slate-100">Fully Supported Content &amp; Metadata:</b> TXT, WhatsApp chats, CSV/TSV (CDR/GPS), JSON (Takeout/Telegram), XML/SMS, HTML, Markdown, LOG, YAML, VCF contacts, ICS calendars, PDF, DOCX, XLSX, XLS, PPTX, RTF, JPG/PNG/WEBP/TIFF/BMP/HEIC (EXIF &amp; GPS), EML/MBOX/MSG emails, ZIP/TAR/GZ archives, and SQLite / browser history databases.
-              </div>
-              <div>
-                <b className="text-slate-100">Partial / Honest Handling:</b> Audio (WAV/MP3/M4A/AAC/OGG/FLAC) and Video (MP4/MOV/AVI/MKV/WEBM) extract metadata and timestamps (transcription/OCR need optional local Whisper/Tesseract). Legacy .DOC extracts metadata and heuristic text. Unknown, encrypted, empty, or corrupted files are safely hashed and flagged without stopping other files.
-              </div>
-            </div>
-          )}
+            <rect x="0" y="0" width={Math.max(0, Math.min(100, uploadPct))} height="6" className="fill-accent" />
+          </svg>
         </div>
+      )}
 
-        {uploadErrors.length > 0 && (
-          <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 space-y-1">
-            <b>Some files could not be uploaded:</b>
+      {uploadErrors.length > 0 && (
+        <InlineAlert
+          tone="contradiction"
+          title="Some files could not be processed"
+          onDismiss={() => setUploadErrors([])}
+        >
+          <ul className="list-disc pl-4 space-y-0.5">
             {uploadErrors.map((e, idx) => (
-              <div key={idx}>{e.filename}: {e.error}</div>
+              <li key={idx}>
+                <span className="font-medium">{e.filename}:</span> {e.error}
+              </li>
             ))}
-          </div>
-        )}
+          </ul>
+        </InlineAlert>
+      )}
 
-        {jobs.length > 0 && (
-          <div className="p-3.5 rounded-xl bg-blue-950/35 border border-blue-500/35 text-xs space-y-2">
-            <div className="font-semibold text-blue-200">Analysing {jobs.length} file(s)...</div>
-            {jobs.map((j) => (
-              <div key={j.job_id} className="flex items-center gap-3">
-                <span className="font-mono text-cyan-300 w-28 truncate">{j.evidence_id}</span>
-                <div className="flex-1 h-1.5 bg-[#090f1a] rounded-full overflow-hidden">
-                  <div className="h-full bg-cyan-500" style={{ width: `${j.progress}%` }} />
-                </div>
-                <span className="text-slate-300 w-44 truncate">{j.message}</span>
+      {jobs.length > 0 && (
+        <div role="status" className="bg-surface border border-border rounded-panel p-4 space-y-2.5 text-cw-13">
+          <div className="font-semibold text-ink">Analysing {jobs.length} {jobs.length === 1 ? "file" : "files"}…</div>
+          {jobs.map((j) => (
+            <div key={j.job_id} className="grid grid-cols-12 items-center gap-3">
+              <span className="col-span-3 sm:col-span-2 font-mono text-ink truncate">
+                {j.evidence_id || "Batch"}
+              </span>
+              <div className="col-span-5 sm:col-span-6">
+                <svg
+                  viewBox="0 0 100 6"
+                  preserveAspectRatio="none"
+                  className="w-full h-1.5 rounded-sm bg-canvas border border-border overflow-hidden block"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="0"
+                    y="0"
+                    width={Math.max(0, Math.min(100, j.progress))}
+                    height="6"
+                    className="fill-accent"
+                  />
+                </svg>
               </div>
-            ))}
-          </div>
-        )}
-
-        {verifyBanner && (
-          <div className="p-3 rounded-xl bg-teal-950/45 border border-teal-500/40 text-xs text-teal-100 font-medium">
-            {verifyBanner}
-          </div>
-        )}
-      </div>
-
-      {/* Evidence Inventory */}
-      <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#1f2f47] flex flex-wrap items-center justify-between gap-3">
-          <div className="font-semibold text-sm text-slate-100">
-            Uploaded Evidence Inventory ({evidence.length})
-            <InfoTip text="Every file is identified by its real internal signature (magic bytes), not just its filename extension, and given a unique SHA-256 fingerprint." />
-          </div>
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter files by name, format, or status..."
-            className="px-3 py-1.5 text-xs cw-input-dark w-64"
-          />
+              <span className="col-span-4 text-ink-secondary truncate text-right">{j.message}</span>
+            </div>
+          ))}
         </div>
+      )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#142034] text-slate-400 uppercase text-[10px] border-b border-[#1f2f47]">
-              <tr>
-                <th className="px-4 py-3">File Name</th>
-                <th className="px-4 py-3">Format &amp; Size</th>
-                <th className="px-4 py-3">SHA-256 Fingerprint</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">What Was Found</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1a273d]">
-              {filtered.map((ef) => (
-                <tr key={ef.evidence_id} className="hover:bg-[#121d30]">
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-100 flex items-center gap-1.5">
-                      <span>{ef.original_filename}</span>
-                      {ef.extension_mismatch && (
-                        <span title="Extension does not match actual file signature" className="text-rose-400">
-                          <AlertTriangle className="w-3.5 h-3.5" />
-                        </span>
-                      )}
-                      {ef.is_duplicate_of && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-200">Duplicate</span>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-slate-400 font-mono">
-                      {ef.evidence_id}{ef.original_relative_path !== ef.original_filename ? ` · ${ef.original_relative_path}` : ""}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-slate-300">
-                    <span className="font-semibold text-slate-100">{ef.detected_format.toUpperCase()}</span> · {formatBytes(ef.file_size)}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-slate-400" title={ef.sha256_hash}>
-                    {ef.sha256_hash.slice(0, 12)}...
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <StatusPill status={ef.status} />
-                  </td>
-                  <td className="px-4 py-3 text-slate-300 max-w-xs">
-                    <div className="line-clamp-2">{ef.error_message || ef.plain_summary || ef.extraction_summary}</div>
-                  </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <div className="inline-flex gap-1.5">
-                      <button
-                        onClick={() => handleQuickVerify(ef.evidence_id)}
-                        className="p-1.5 rounded-lg border border-[#2d415f] bg-[#162236] hover:bg-teal-950/50 hover:border-teal-500/40 text-teal-300"
-                        title="Verify SHA-256 integrity"
-                      >
-                        <ShieldCheck className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => onOpenEvidence(ef.evidence_id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 font-medium"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        Inspect
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filtered.length === 0 && (
-            <div className="p-8 text-center text-xs text-slate-500">
-              {evidence.length === 0 ? "No evidence files uploaded yet. Drop files above to start." : "No files match your filter."}
+      {verifyBanner && (
+        <InlineAlert
+          tone={verifyBanner.ok ? "success" : "contradiction"}
+          onDismiss={() => setVerifyBanner(null)}
+        >
+          {verifyBanner.text}
+        </InlineAlert>
+      )}
+
+      {/* Evidence table directly on one unified surface */}
+      <section className="bg-surface border border-border rounded-panel overflow-hidden">
+        <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-3">
+          <div className="text-cw-14 font-semibold text-ink flex items-center gap-1">
+            <span>Evidence inventory ({evidence.length})</span>
+            <InfoTip text="Every file is identified by its internal byte signature rather than filename extension alone, and sealed with a SHA-256 checksum." />
+          </div>
+          {hasFiles && (
+            <div className="w-full sm:w-72">
+              <label htmlFor="cw-evidence-filter" className="sr-only">
+                Filter evidence files
+              </label>
+              <Input
+                id="cw-evidence-filter"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter by name, format, hash, or status…"
+                className="h-8 text-cw-13"
+              />
             </div>
           )}
         </div>
-      </div>
+
+        <DataTableView
+          flush
+          caption="Uploaded evidence files"
+          columns={columns}
+          rows={filtered}
+          rowKey={(ef) => ef.evidence_id}
+          emptyTitle={hasFiles ? "No matching files" : "No evidence uploaded yet"}
+          emptyMessage={
+            hasFiles
+              ? "Clear or change the filter above to view all uploaded files."
+              : "Drop files into the upload zone above or click Browse files to seal them in this case."
+          }
+          emptyAction={
+            hasFiles && search ? (
+              <Button variant="secondary" size="sm" onClick={() => setSearch("")}>
+                Clear filter
+              </Button>
+            ) : undefined
+          }
+        />
+      </section>
     </div>
   );
 };
