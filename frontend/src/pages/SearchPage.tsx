@@ -1,8 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { AlertCircle, Bot, ExternalLink, Scale, Search, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
 import { api } from "../api";
-import { AIInterpretationReviewBar } from "../components/InnovationPrimitives";
+import {
+  AIInterpretationReviewBar,
+  EpistemicBadge,
+  WorkspaceHeader,
+} from "../components/InnovationPrimitives";
 import { StatusPill } from "../components/StatusPill";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  InlineAlert,
+  Input,
+  Panel,
+  ProvenanceBlock,
+} from "../components/ui";
+import { formatBadgeLabel, formatStructuredTimestamp } from "../formatters";
 import type { AssistantQueryResponse, CaseRecord, SearchResponse } from "../types";
 
 interface Props {
@@ -19,7 +33,11 @@ const SAMPLE_QUESTIONS = [
   "Which findings have weak evidence?",
 ];
 
-export const SearchPage: React.FC<Props> = ({ activeCase, onOpenEvidence, onOpenJustification }) => {
+export const SearchPage: React.FC<Props> = ({
+  activeCase,
+  onOpenEvidence,
+  onOpenJustification,
+}) => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResponse | null>(null);
   const [qaAnswer, setQaAnswer] = useState<AssistantQueryResponse | null>(null);
@@ -41,275 +59,319 @@ export const SearchPage: React.FC<Props> = ({ activeCase, onOpenEvidence, onOpen
     try {
       const [sr, qa] = await Promise.all([
         api.searchCase(activeCase.case_id, q),
-        q.split(/\s+/).length >= 3 ? api.queryAssistant(activeCase.case_id, q) : Promise.resolve(null),
+        q.split(/\s+/).length >= 3
+          ? api.queryAssistant(activeCase.case_id, q)
+          : Promise.resolve(null),
       ]);
       setResults(sr);
       setQaAnswer(qa);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Search or AI assistant query failed.");
+      setError(err instanceof Error ? err.message : "Search request failed.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-slate-100">Search Across Case Evidence</h1>
-        <p className="text-xs text-slate-400">
-          Search filenames, extracted document text, chat messages, phone numbers, vehicles, timeline events, and findings in <b className="text-slate-200">{activeCase.case_id}</b> — or ask a plain question.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <WorkspaceHeader
+        activeCase={activeCase}
+        title="Search"
+        subtitle="Search filenames, extracted text, timeline events, and identifiers across this case, or ask a plain question."
+        rightSlot={
+          onOpenJustification ? (
+            <Button variant="secondary" size="sm" onClick={onOpenJustification}>
+              Open justification
+            </Button>
+          ) : undefined
+        }
+      />
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-300" />
-          <span>{error}</span>
-        </div>
+        <InlineAlert tone="contradiction" onDismiss={() => setError(null)}>
+          {error}
+        </InlineAlert>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); runSearch(query); }} className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-4 flex gap-2.5">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search a phone number, name, vehicle plate, location, or ask 'Are there conflicting timestamps?'..."
-            className="w-full pl-10 pr-3 py-2.5 text-sm cw-input-dark"
-          />
-        </div>
-        <button type="submit" disabled={loading || !query.trim()} className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50">
-          {loading ? "Searching..." : "Search"}
-        </button>
-      </form>
-
-      <div className="flex flex-wrap gap-1.5">
-        {SAMPLE_QUESTIONS.map((sq) => (
-          <button
-            key={sq}
-            type="button"
-            onClick={() => { setQuery(sq); runSearch(sq); }}
-            className="px-2.5 py-1 rounded-full bg-[#101929] border border-[#2d415f] hover:border-cyan-500/50 text-[11px] text-slate-300 hover:text-cyan-200"
+      <section className="bg-surface border border-border rounded-panel p-5 space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runSearch(query);
+          }}
+          className="flex flex-wrap items-center gap-2.5"
+        >
+          <div className="relative flex-1 min-w-[240px]">
+            <label htmlFor="cw-case-search-input" className="sr-only">
+              Search case evidence
+            </label>
+            <Search
+              className="w-4 h-4 text-ink-secondary absolute left-3 top-3 pointer-events-none"
+              aria-hidden="true"
+            />
+            <Input
+              id="cw-case-search-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search a phone number, name, vehicle plate, location, or question…"
+              className="pl-9"
+            />
+          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={loading}
+            disabled={!query.trim()}
+            disabledReason="Enter a keyword or question to search."
           >
-            {sq}
-          </button>
-        ))}
-      </div>
+            {loading ? "Searching…" : "Search"}
+          </Button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {SAMPLE_QUESTIONS.map((sq) => (
+            <Button
+              key={sq}
+              variant="secondary"
+              size="sm"
+              disabled={loading}
+              onClick={() => {
+                setQuery(sq);
+                void runSearch(sq);
+              }}
+            >
+              {sq}
+            </Button>
+          ))}
+        </div>
+      </section>
 
       {qaAnswer && (
-        <div className={`rounded-2xl border p-5 space-y-3 ${qaAnswer.abstained ? "bg-amber-950/25 border-amber-500/35" : "bg-[#101929] border-cyan-500/35"}`}>
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-cyan-200">
-              <Bot className="w-4 h-4 text-cyan-400" />
-              Evidence-Grounded Assistant ({qaAnswer.mode})
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {qaAnswer.abstained && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200 bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-500/40">
-                  <ShieldAlert className="w-3.5 h-3.5" /> ABSTAINED — INSUFFICIENT EVIDENCE
-                </span>
+        <section className="bg-surface border border-border rounded-panel p-5 space-y-4">
+          {qaAnswer.abstained && (
+            <InlineAlert tone="review" title="Abstained — insufficient supporting evidence">
+              {qaAnswer.abstention_reason ||
+                "Extracted records in this case do not provide enough support to answer reliably."}
+            </InlineAlert>
+          )}
+
+          <ProvenanceBlock
+            kind="automated"
+            sourceLabel={`Local AI summary (${formatBadgeLabel(qaAnswer.mode)})`}
+            meta={
+              <>
+                <StatusPill status={qaAnswer.abstained ? "Abstained" : "Answered"} />
+                {qaAnswer.citation_validation && (
+                  <Badge
+                    tone={
+                      qaAnswer.citation_validation.cited_ids_valid &&
+                      qaAnswer.citation_validation.unsupported_claims.length === 0
+                        ? "confirmed"
+                        : "contradiction"
+                    }
+                  >
+                    {qaAnswer.citation_validation.cited_ids_valid
+                      ? "Citations verified"
+                      : "Citation check needed"}{" "}
+                    · {(qaAnswer.citation_validation.grounded_claim_ratio * 100).toFixed(0)}% grounded
+                  </Badge>
+                )}
+              </>
+            }
+          >
+            <div className="space-y-4 pt-1">
+              <p className="text-cw-14 text-ink whitespace-pre-wrap leading-relaxed">
+                {qaAnswer.ai_interpretation || qaAnswer.interpretation}
+              </p>
+
+              {qaAnswer.citation_validation &&
+                qaAnswer.citation_validation.rejected_references.length > 0 && (
+                  <InlineAlert tone="contradiction" title="Excluded invalid references">
+                    {qaAnswer.citation_validation.rejected_references.join(", ")}
+                  </InlineAlert>
+                )}
+
+              {qaAnswer.citation_validation &&
+                qaAnswer.citation_validation.unsupported_claims.length > 0 && (
+                  <InlineAlert tone="review" title="Claims needing verification">
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      {qaAnswer.citation_validation.unsupported_claims
+                        .slice(0, 4)
+                        .map((uc, idx) => (
+                          <li key={idx}>{uc}</li>
+                        ))}
+                    </ul>
+                  </InlineAlert>
+                )}
+
+              {((qaAnswer.directly_extracted_facts?.length ?? 0) > 0 ||
+                (qaAnswer.deterministic_analytical_findings?.length ?? 0) > 0 ||
+                (qaAnswer.unverified_hypotheses?.length ?? 0) > 0) && (
+                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border border-t border-border pt-4 text-cw-13">
+                  <div className="pb-3 md:pb-0 md:pr-4 space-y-2">
+                    <EpistemicBadge value="EXTRACTED_FACT" />
+                    {(qaAnswer.directly_extracted_facts?.length ?? 0) > 0 ? (
+                      <ul className="divide-y divide-border">
+                        {qaAnswer.directly_extracted_facts!.slice(0, 6).map((f, i) => (
+                          <li key={i} className="py-1.5 first:pt-0 last:pb-0 text-ink">
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-ink-secondary">No extracted facts matched.</p>
+                    )}
+                  </div>
+
+                  <div className="py-3 md:py-0 md:px-4 space-y-2">
+                    <EpistemicBadge value="DETERMINISTIC_FINDING" />
+                    {(qaAnswer.deterministic_analytical_findings?.length ?? 0) > 0 ? (
+                      <ul className="divide-y divide-border">
+                        {qaAnswer.deterministic_analytical_findings!.slice(0, 6).map((f, i) => (
+                          <li key={i} className="py-1.5 first:pt-0 last:pb-0 text-ink">
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-ink-secondary">No linked rule-based findings.</p>
+                    )}
+                  </div>
+
+                  <div className="pt-3 md:pt-0 md:pl-4 space-y-2">
+                    <EpistemicBadge value="UNVERIFIED_HYPOTHESIS" />
+                    {(qaAnswer.unverified_hypotheses?.length ?? 0) > 0 ? (
+                      <ul className="divide-y divide-border">
+                        {qaAnswer.unverified_hypotheses!.slice(0, 5).map((h, i) => (
+                          <li key={i} className="py-1.5 first:pt-0 last:pb-0 text-ink">
+                            {h}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-ink-secondary">No open hypotheses linked.</p>
+                    )}
+                  </div>
+                </div>
               )}
-              {qaAnswer.citation_validation && (
-                <span
-                  className={`inline-flex items-center gap-1 text-[10px] px-2.5 py-0.5 rounded-full border ${
-                    qaAnswer.citation_validation.cited_ids_valid && qaAnswer.citation_validation.unsupported_claims.length === 0
-                      ? "bg-teal-500/15 text-teal-200 border-teal-500/35"
-                      : "bg-rose-500/15 text-rose-200 border-rose-500/35"
-                  }`}
-                >
-                  {qaAnswer.citation_validation.cited_ids_valid && qaAnswer.citation_validation.unsupported_claims.length === 0 ? (
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                  ) : (
-                    <ShieldAlert className="w-3.5 h-3.5" />
-                  )}
-                  Citations Valid: {String(qaAnswer.citation_validation.cited_ids_valid)} · Locs: {String(qaAnswer.citation_validation.source_locations_valid ?? true)} · Grounded: {(qaAnswer.citation_validation.grounded_claim_ratio * 100).toFixed(0)}%
-                </span>
+
+              {(qaAnswer.uncertainty_notes?.length ?? 0) > 0 && (
+                <p className="text-cw-13 text-review">
+                  <strong className="font-medium">Limitations:</strong>{" "}
+                  {qaAnswer.uncertainty_notes!.join(" · ")}
+                </p>
               )}
-              {(qaAnswer.active_intents?.length ?? 0) > 0 && (
-                <span className="text-[10px] text-violet-200 bg-violet-500/15 px-2 py-0.5 rounded-full border border-violet-500/35">
-                  Intents: {qaAnswer.active_intents!.join(", ")}
-                </span>
+
+              {qaAnswer.citations.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 text-cw-13">
+                  <span className="text-ink-secondary">Cited locations:</span>
+                  {qaAnswer.citations.map((c, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => onOpenEvidence(c.evidence_id, c.source_location)}
+                      className="font-mono text-cw-13 px-2 py-0.5 rounded-control bg-canvas hover:bg-accent-soft text-accent border border-border hover:border-accent/40 transition-colors duration-150"
+                    >
+                      {c.evidence_id}
+                      {c.source_location ? ` (${c.source_location})` : ""}
+                    </button>
+                  ))}
+                </div>
               )}
-              <span className="text-[10px] text-cyan-200 bg-[#090f1a] px-2 py-0.5 rounded-full border border-[#2d415f]">
-                Strict Local Grounding
-              </span>
             </div>
-          </div>
-
-          {qaAnswer.abstained && qaAnswer.abstention_reason && (
-            <div className="p-3 rounded-lg bg-[#090f1a] border border-amber-500/35 text-xs text-amber-200">
-              <b>Abstention Reason:</b> {qaAnswer.abstention_reason}
-            </div>
-          )}
-
-          <p className="text-sm text-slate-100 font-medium">{qaAnswer.ai_interpretation || qaAnswer.interpretation}</p>
-
-          {qaAnswer.citation_validation && qaAnswer.citation_validation.rejected_references.length > 0 && (
-            <div className="p-2.5 rounded-lg bg-rose-950/40 border border-rose-500/35 text-xs text-rose-200">
-              <b>Rejected Invalid / Cross-Case References:</b> {qaAnswer.citation_validation.rejected_references.join(", ")}
-            </div>
-          )}
-
-          {qaAnswer.citation_validation && qaAnswer.citation_validation.unsupported_claims.length > 0 && (
-            <div className="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/35 text-xs text-amber-200 space-y-1">
-              <b>Flagged Potentially Unsupported Claims ({qaAnswer.citation_validation.unsupported_claims.length}):</b>
-              <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
-                {qaAnswer.citation_validation.unsupported_claims.slice(0, 4).map((uc, idx) => <li key={idx}>{uc}</li>)}
-              </ul>
-            </div>
-          )}
-
-          {(qaAnswer.directly_extracted_facts?.length ?? 0) > 0 && (
-            <div className="space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-teal-300">1. Directly Extracted Facts</div>
-              <ul className="space-y-1 text-xs">
-                {qaAnswer.directly_extracted_facts!.slice(0, 8).map((f, i) => (
-                  <li key={i} className="p-2 rounded-lg bg-[#090f1a] border border-teal-500/30 font-mono text-[11px] text-slate-200">{f}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {(qaAnswer.deterministic_analytical_findings?.length ?? 0) > 0 && (
-            <div className="space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-300">2. Deterministic Analytical Findings</div>
-              <ul className="space-y-1 text-xs">
-                {qaAnswer.deterministic_analytical_findings!.slice(0, 6).map((f, i) => (
-                  <li key={i} className="p-2 rounded-lg bg-[#090f1a] border border-blue-500/30 font-mono text-[11px] text-slate-200">{f}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {(qaAnswer.unverified_hypotheses?.length ?? 0) > 0 && (
-            <div className="space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">4. Unverified Hypotheses (Review Needed)</div>
-              <ul className="space-y-1 text-xs">
-                {qaAnswer.unverified_hypotheses!.slice(0, 5).map((h, i) => (
-                  <li key={i} className="p-2 rounded-lg bg-amber-950/25 border border-amber-500/30 font-mono text-[11px] text-amber-100">{h}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {(qaAnswer.allegations_vs_verified?.allegations?.length ?? 0) > 0 && (
-            <div className="text-[11px] bg-[#090f1a] border border-[#2d415f] rounded-lg p-2.5 text-slate-300">
-              <b className="text-slate-100">Unverified Statements / Allegations ({qaAnswer.allegations_vs_verified!.allegations.length}):</b>{" "}
-              Separated from objective sensor/system logs — verify independently before drawing conclusions.
-            </div>
-          )}
-
-          {!(qaAnswer.directly_extracted_facts?.length || qaAnswer.deterministic_analytical_findings?.length) && qaAnswer.facts.length > 0 && (
-            <ul className="space-y-1.5 text-xs">
-              {qaAnswer.facts.slice(0, 8).map((f, i) => (
-                <li key={i} className="p-2.5 rounded-lg bg-[#090f1a] border border-[#1f2f47] font-mono text-[11px] text-slate-200">{f}</li>
-              ))}
-            </ul>
-          )}
-
-          {(qaAnswer.uncertainty_notes?.length ?? 0) > 0 && (
-            <div className="text-[11px] text-amber-200 bg-amber-950/25 border border-amber-500/30 rounded-lg p-2.5">
-              <b>Uncertainty Notes:</b> {qaAnswer.uncertainty_notes!.join(" · ")}
-            </div>
-          )}
-
-          {(qaAnswer.limitations?.length ?? 0) > 0 && (
-            <div className="text-[11px] text-slate-400">
-              <b>Limitations:</b> {qaAnswer.limitations!.join(" ")}
-            </div>
-          )}
-
-          {qaAnswer.citations.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {qaAnswer.citations.map((c, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => onOpenEvidence(c.evidence_id, c.source_location)}
-                  className="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-200 hover:bg-cyan-500/25"
-                >
-                  {c.evidence_id} ({c.source_location})
-                </button>
-              ))}
-            </div>
-          )}
+          </ProvenanceBlock>
 
           <AIInterpretationReviewBar
             caseId={activeCase.case_id}
             targetId={`assistant:${query.trim().toLowerCase().slice(0, 48).replace(/\s+/g, "_") || "query"}`}
-            label="Human Verification of AI Assistant Answer"
           />
-          {onOpenJustification && (
-            <div className="pt-1 flex justify-end">
-              <button
-                type="button"
-                onClick={onOpenJustification}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162236] hover:bg-[#1e2f4b] border border-[#2d415f] text-cyan-200 text-xs font-semibold"
-              >
-                <Scale className="w-3.5 h-3.5" />
-                Inspect Selection Justification &amp; Submit Feedback
-              </button>
-            </div>
-          )}
-        </div>
+        </section>
       )}
 
       {results && (
-        <div className="space-y-4">
-          <div className="text-xs font-semibold text-slate-400">
-            Found {results.total_hits} keyword match(es) for "{results.query}"
-          </div>
+        <div className="space-y-6">
+          <p className="text-cw-14 text-ink">
+            Found <strong className="font-semibold tabular-nums">{results.total_hits}</strong>{" "}
+            keyword {results.total_hits === 1 ? "match" : "matches"} for{" "}
+            <span className="font-medium">&ldquo;{results.query}&rdquo;</span>
+          </p>
 
           {results.file_hits.length > 0 && (
-            <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-slate-100">Matching Evidence Files ({results.file_hits.length})</h2>
-              {results.file_hits.map((fh) => (
-                <div key={fh.evidence_id} className="p-3.5 rounded-xl bg-[#0c1320] border border-[#1f2f47] space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-slate-100">{fh.filename}</span>
-                      <StatusPill status={fh.status} />
+            <Panel title={`Matching evidence files (${results.file_hits.length})`} padded={false}>
+              <div className="divide-y divide-border">
+                {results.file_hits.map((fh) => (
+                  <div key={fh.evidence_id} className="p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-ink">{fh.filename}</span>
+                        <span className="font-mono text-cw-13 text-ink-secondary">
+                          {fh.evidence_id}
+                        </span>
+                        <StatusPill status={fh.status} />
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          onOpenEvidence(
+                            fh.evidence_id,
+                            fh.matches[0] ? `line ${fh.matches[0].line}` : undefined
+                          )
+                        }
+                      >
+                        Inspect
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Button>
                     </div>
-                    <button
-                      onClick={() => onOpenEvidence(fh.evidence_id, fh.matches[0] ? `line ${fh.matches[0].line}` : undefined)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-cyan-300 hover:underline"
-                    >
-                      Open File <ExternalLink className="w-3.5 h-3.5" />
-                    </button>
+                    {fh.matches.length > 0 && (
+                      <div className="bg-canvas border border-border rounded-panel divide-y divide-border font-mono text-cw-13">
+                        {fh.matches.map((m, i) => (
+                          <div key={i} className="px-3 py-2 text-ink">
+                            <span className="text-ink-secondary mr-2">Line {m.line}:</span>
+                            <span>{m.snippet}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  {fh.matches.map((m, i) => (
-                    <div key={i} className="text-xs font-mono bg-[#090f1a] p-2 rounded border border-[#1f2f47] text-slate-200">
-                      <span className="text-cyan-400 mr-2">Line {m.line}:</span>{m.snippet}
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </Panel>
           )}
 
           {results.event_hits.length > 0 && (
-            <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-5 space-y-2.5">
-              <h2 className="text-sm font-semibold text-slate-100">Matching Timeline Events ({results.event_hits.length})</h2>
-              {results.event_hits.map((ev) => (
-                <div key={ev.event_id} className="p-3 rounded-xl bg-[#0c1320] border border-[#1f2f47] flex items-start justify-between gap-3 text-xs">
-                  <div>
-                    <div className="font-mono text-cyan-300 font-semibold">{ev.timestamp}</div>
-                    <div className="text-slate-200 mt-0.5">{ev.description}</div>
-                  </div>
-                  <button
-                    onClick={() => onOpenEvidence(ev.evidence_id, ev.source_location)}
-                    className="shrink-0 font-mono text-[11px] px-2 py-1 rounded bg-[#090f1a] border border-[#2d415f] text-cyan-200 hover:border-cyan-500/50"
+            <Panel title={`Matching timeline events (${results.event_hits.length})`} padded={false}>
+              <div className="divide-y divide-border">
+                {results.event_hits.map((ev) => (
+                  <div
+                    key={ev.event_id}
+                    className="px-5 py-3.5 flex flex-wrap items-start justify-between gap-3 text-cw-13"
                   >
-                    {ev.filename} ({ev.source_location})
-                  </button>
-                </div>
-              ))}
-            </div>
+                    <div className="space-y-0.5 max-w-2xl">
+                      <div className="font-mono text-ink-secondary">
+                        {formatStructuredTimestamp(ev.timestamp)}
+                      </div>
+                      <p className="text-cw-14 text-ink">{ev.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenEvidence(ev.evidence_id, ev.source_location)}
+                      className="shrink-0 font-mono text-cw-13 px-2 py-0.5 rounded-control bg-canvas hover:bg-accent-soft text-accent border border-border hover:border-accent/40 transition-colors duration-150"
+                    >
+                      {ev.filename || ev.evidence_id}
+                      {ev.source_location ? ` (${ev.source_location})` : ""}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </Panel>
           )}
 
           {results.total_hits === 0 && !qaAnswer?.facts.length && (
-            <div className="bg-[#101929] rounded-2xl border border-[#1f2f47] p-8 text-center text-sm text-slate-400">
-              No records in {activeCase.case_id} matched "{results.query}".
-            </div>
+            <EmptyState
+              title="No matching records"
+              description={`No extracted files, events, or identifiers in ${activeCase.case_id} matched "${results.query}".`}
+            />
           )}
         </div>
       )}
