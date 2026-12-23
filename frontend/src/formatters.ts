@@ -189,6 +189,9 @@ export function formatBadgeLabel(raw: string | null | undefined): string {
     !ACRONYMS.has(trimmed);
 
   if (!hasUnderscore && !isAllCaps) {
+    if (trimmed === trimmed.toLowerCase() && /^[a-z]/.test(trimmed)) {
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
     return trimmed;
   }
 
