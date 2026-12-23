@@ -286,33 +286,25 @@ export const EvidenceFilesPage: React.FC<Props> = ({
       key: "file",
       header: "File",
       render: (ef) => (
-        <div className="space-y-0.5 min-w-[200px]">
+        <div className="space-y-0.5 min-w-[180px] max-w-[260px]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium text-ink break-all">{ef.original_filename}</span>
+            <span className="font-medium text-ink truncate block max-w-full" title={ef.original_filename}>
+              {ef.original_filename}
+            </span>
             {ef.extension_mismatch && (
               <Badge tone="contradiction">
                 <AlertTriangle className="w-3 h-3" aria-hidden="true" />
-                Signature mismatch
+                Mismatch
               </Badge>
             )}
             {ef.is_duplicate_of && <Badge tone="review">Duplicate</Badge>}
           </div>
-          <div className="text-cw-13 text-ink-secondary font-mono">
-            {ef.evidence_id}
-            {ef.original_relative_path && ef.original_relative_path !== ef.original_filename
-              ? ` · ${ef.original_relative_path}`
-              : ""}
+          <div className="text-cw-13 text-ink-secondary truncate" title={ef.original_relative_path}>
+            <span className="font-mono">{ef.evidence_id}</span>
+            {" · "}
+            <span>{ef.detected_format.toUpperCase()}</span>
           </div>
         </div>
-      ),
-    },
-    {
-      key: "format",
-      header: "Format",
-      render: (ef) => (
-        <span className="font-medium text-ink whitespace-nowrap">
-          {ef.detected_format.toUpperCase()}
-        </span>
       ),
     },
     {
@@ -342,9 +334,9 @@ export const EvidenceFilesPage: React.FC<Props> = ({
         const fullText = ef.error_message || ef.plain_summary || ef.extraction_summary || "—";
         return (
           <div
-            tabIndex={fullText.length > 90 ? 0 : undefined}
+            tabIndex={fullText.length > 80 ? 0 : undefined}
             title={fullText}
-            className="text-ink-secondary max-w-sm line-clamp-2 focus:line-clamp-none rounded-control"
+            className="text-ink-secondary max-w-[280px] line-clamp-2 focus:line-clamp-none rounded-control"
           >
             {fullText}
           </div>
@@ -356,16 +348,16 @@ export const EvidenceFilesPage: React.FC<Props> = ({
       header: "Actions",
       align: "right",
       render: (ef) => (
-        <div className="inline-flex items-center justify-end gap-1.5">
+        <div className="inline-flex items-center justify-end gap-1">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => void handleQuickVerify(ef.evidence_id)}
             title="Verify SHA-256 checksum against sealed vault file"
             aria-label={`Verify SHA-256 checksum for ${ef.original_filename}`}
+            className="px-2"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-confirmed" aria-hidden="true" />
-            Verify
           </Button>
           <Button
             variant="secondary"

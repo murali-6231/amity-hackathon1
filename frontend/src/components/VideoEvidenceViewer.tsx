@@ -211,32 +211,16 @@ export const VideoEvidenceViewer: React.FC<Props> = ({ detail, highlightLocation
         )}
       </section>
 
-      {(isCorrupted ||
-        isUnsupported ||
-        isFailed ||
+      {((isUnsupported && Boolean(unsupportedCodec)) ||
         noVideoStream ||
         frameStatusStr === "ffmpeg_missing" ||
         frameStatusStr === "partial" ||
         frameErrors.length > 0 ||
         ffprobeError) && (
         <div className="space-y-2">
-          {isCorrupted && (
-            <InlineAlert tone="contradiction" title="Corrupted video">
-              {detail.error_message ||
-                "Video container could not be parsed cleanly. The original file remains sealed in the vault."}
-            </InlineAlert>
-          )}
-          {isUnsupported && (
+          {isUnsupported && unsupportedCodec && (
             <InlineAlert tone="review" title="Unsupported codec">
-              {unsupportedCodec ||
-                detail.error_message ||
-                "Installed FFmpeg decoders cannot decode this codec."}
-            </InlineAlert>
-          )}
-          {isFailed && (
-            <InlineAlert tone="contradiction" title="Video extraction failed">
-              {detail.error_message ||
-                "Video frames could not be extracted cleanly. The original file remains preserved in the vault."}
+              {unsupportedCodec}
             </InlineAlert>
           )}
           {noVideoStream && !isCorrupted && !isUnsupported && (
